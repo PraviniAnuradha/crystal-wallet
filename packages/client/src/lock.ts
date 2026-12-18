@@ -24,7 +24,8 @@ export interface BiometricAuthenticator {
 }
 
 const KEY = (uid: string, name: string) => `crystal.lock.${uid}.${name}`;
-const ITERATIONS = 150_000;
+/** Default PBKDF2 work factor. Stored next to each hash so it can be raised later. */
+const DEFAULT_ITERATIONS = 150_000;
 
 export type UnlockResult =
   | { kind: 'unlocked' }
@@ -43,6 +44,8 @@ export class AppLockService {
     private readonly storage: SecureStorage,
     private readonly biometrics: BiometricAuthenticator | null,
     private readonly now: () => number = Date.now,
+    /** Mobile uses fewer rounds (pure-JS PBKDF2 on Hermes); its store is hardware-backed. */
+    private readonly iterations = DEFAULT_ITERATIONS,
   ) {}
 
   async hasPasscode(uid: string): Promise<boolean> {
@@ -54,7 +57,8 @@ export class AppLockService {
     if (problem) throw new Error(problem);
     const salt = new Uint8Array(16);
     globalThis.crypto.getRandomValues(salt);
-    const hash = await this.derive(passcode, salt, uid);
+    const hash = await this.derive(passcode, salt, uid, this.iterations);
+    await this.storage.set(KEY(uid, 'iter'), String(this.iterations));
     await this.storage.set(KEY(uid, 'salt'), bytesToHex(salt));
     await this.storage.set(KEY(uid, 'hash'), hash);
     await this.saveState(uid, { failedAttempts: 0, retryAfter: 0 });
@@ -65,9 +69,10 @@ export class AppLockService {
     const now = this.now();
     if (state.retryAfter > now) return { kind: 'wait', waitMs: state.retryAfter - now };
 
-    const [salt, stored] = await Promise.all([this.storage.get(KEY(uid, 'salt')), this.storage.get(KEY(uid, 'hash'))]);
+    const [salt, stored, iter] = await Promise.all(['salt', 'hash', 'iter'].map((k) => this.storage.get(KEY(uid, k))));
     if (!salt || !stored) return { kind: 'signed_out' };
-    const correct = timingSafeEqual(await this.derive(passcode, hexToBytes(salt), uid), stored);
+    const rounds = Number(iter) || DEFAULT_ITERATIONS;
+    const correct = timingSafeEqual(await this.derive(passcode, hexToBytes(salt), uid, rounds), stored);
 
     const outcome = recordAttempt(state, correct, now);
     switch (outcome.kind) {
@@ -127,14 +132,14 @@ export class AppLockService {
   }
 
   async clear(uid: string): Promise<void> {
-    await Promise.all(['salt', 'hash', 'bio', 'state'].map((k) => this.storage.delete(KEY(uid, k))));
+    await Promise.all(['salt', 'hash', 'iter', 'bio', 'state'].map((k) => this.storage.delete(KEY(uid, k))));
   }
 
-  private async derive(passcode: string, salt: Uint8Array, uid: string): Promise<string> {
+  private async derive(passcode: string, salt: Uint8Array, uid: string, rounds: number): Promise<string> {
     // The uid is mixed in so the same passcode gives different hashes for different users.
     const pepper = sha256(new TextEncoder().encode(`crystal:${uid}`));
     const material = new Uint8Array([...salt, ...pepper]);
-    return bytesToHex(await pbkdf2Async(sha256, passcode, material, { c: ITERATIONS, dkLen: 32 }));
+    return bytesToHex(await pbkdf2Async(sha256, passcode, material, { c: rounds, dkLen: 32 }));
   }
 
   private async loadState(uid: string): Promise<LockState> {

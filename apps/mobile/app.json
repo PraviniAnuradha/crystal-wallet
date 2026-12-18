@@ -1,0 +1,33 @@
+{
+  "expo": {
+    "name": "Crystal Wallet",
+    "slug": "crystal-wallet",
+    "scheme": "crystalwallet",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "ios": {
+      "bundleIdentifier": "uk.crystalwallet.app",
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSFaceIDUsageDescription": "Use Face ID to unlock Crystal Wallet and approve payments.",
+        "NSCameraUsageDescription": "Scan QR codes to pay, and take photos of your ID for identity checks."
+      }
+    },
+    "android": {
+      "package": "uk.crystalwallet.app",
+      "allowBackup": false,
+      "permissions": ["android.permission.CAMERA", "android.permission.USE_BIOMETRIC"]
+    },
+    "plugins": [
+      ["expo-camera", { "cameraPermission": "Scan QR codes to pay, and take photos of your ID for identity checks." }],
+      ["expo-local-authentication", { "faceIDPermission": "Use Face ID to unlock Crystal Wallet and approve payments." }],
+      "expo-secure-store",
+      ["expo-image-picker", { "cameraPermission": "Take photos of your ID and a selfie for identity checks." }]
+    ],
+    "extra": {
+      "backend": "demo"
+    }
+  }
+}
