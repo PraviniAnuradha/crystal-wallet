@@ -173,3 +173,41 @@ export function splitEvenly(totalPence: Pence, n: number): Pence[] {
   const remainder = totalPence - base * n;
   return Array.from({ length: n }, (_, i) => base + (i < remainder ? 1 : 0));
 }
+
+export interface AutoBalance {
+  /** What is left for the "rest of the payment" line, in pence. */
+  restPence: Pence;
+  /** Item prices add up to more than the payment. */
+  over: boolean;
+  /** Every typed item price is a valid amount above £0. */
+  itemsValid: boolean;
+}
+
+/**
+ * Auto-balancing split: the customer types only the prices of the items they want
+ * to move. The first ("rest of the payment") line is always total − items, so the
+ * split adds up by construction and no calculator is needed.
+ *
+ * `itemAmounts` are the parsed item prices; null means "not a valid amount yet".
+ */
+export function autoBalance(
+  transaction: Pick<Transaction, 'amountPence'>,
+  itemAmounts: readonly (Pence | null)[],
+): AutoBalance {
+  const total = Math.abs(transaction.amountPence);
+  const itemsValid = itemAmounts.every((a) => a !== null && Number.isSafeInteger(a) && a > 0);
+  const restPence = total - sumPence(itemAmounts.map((a) => (a !== null && a > 0 ? a : 0)));
+  return { restPence, over: restPence < 0, itemsValid };
+}
+
+/**
+ * Builds the items to save from the rest line plus the customer's items. The rest
+ * line is dropped when it is exactly £0 (the items used the whole payment).
+ */
+export function balancedItems(
+  rest: Omit<AllocationItem, 'amountPence'>,
+  items: readonly AllocationItem[],
+  restPence: Pence,
+): AllocationItem[] {
+  return restPence > 0 ? [{ ...rest, amountPence: restPence }, ...items] : [...items];
+}

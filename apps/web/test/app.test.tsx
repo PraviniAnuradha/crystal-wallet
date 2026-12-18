@@ -75,22 +75,37 @@ describe('Crystal Wallet web', () => {
     );
     await user.click(await screen.findByRole('button', { name: /Split by item/ }));
 
-    const amount = screen.getByLabelText('Amount (£)');
-    await user.clear(amount);
-    await user.type(amount, '60.00');
-    expect(screen.getByText('£24.30 left to assign')).toBeInTheDocument();
+    // Item 1: a jumper. Only its price is typed; the rest is worked out automatically.
     expect(screen.getByRole('button', { name: 'Save split' })).toBeDisabled();
+    await user.type(screen.getByLabelText('Price (£)'), '20');
+    await user.selectOptions(screen.getAllByLabelText('Category')[0]!, 'Clothing');
+    expect(screen.getByText(/£64\.30 stays in Groceries/)).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: /Add the rest/ }));
-    const categories = screen.getAllByLabelText('Category');
-    await user.selectOptions(categories[1]!, 'Clothing');
-    expect(screen.getByText(/Everything is assigned/)).toBeInTheDocument();
+    // Item 2: a speaker. The rest updates again with no calculator needed.
+    await user.click(screen.getByRole('button', { name: /Add an item/ }));
+    await user.type(screen.getAllByLabelText('Price (£)')[1]!, '10');
+    await user.selectOptions(screen.getAllByLabelText('Category')[1]!, 'Entertainment');
+    expect(screen.getByText(/£54\.30 stays in Groceries/)).toBeInTheDocument();
+
+    // Over-spending is caught before saving.
+    await user.clear(screen.getAllByLabelText('Price (£)')[1]!);
+    await user.type(screen.getAllByLabelText('Price (£)')[1]!, '70');
+    expect(screen.getByText(/cost £5\.70 more than/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Save split' })).toBeDisabled();
+    await user.clear(screen.getAllByLabelText('Price (£)')[1]!);
+    await user.type(screen.getAllByLabelText('Price (£)')[1]!, '10');
+
     await user.click(screen.getByRole('button', { name: 'Save split' }));
-
-    const list = await screen.findByRole('list', { name: '' }).catch(() => document.body);
-    expect(await within(list as HTMLElement).findByText('£24.30')).toBeInTheDocument();
-    let saved: unknown;
+    // The editor closes and shows the saved split.
+    expect(await screen.findByRole('button', { name: /Edit split/ })).toBeInTheDocument();
+    expect(within(document.body).getByText('£54.30')).toBeInTheDocument();
+    let saved: { items: { category: string; amountPence: number }[]; version: number } | undefined;
     api.subscribe((s) => (saved = s.allocations.get(tx.id)))();
-    expect(saved).toMatchObject({ version: 1 });
+    expect(saved?.version).toBe(1);
+    expect(saved?.items.map((i) => [i.category, i.amountPence])).toEqual([
+      ['groceries', 5430],
+      ['clothing', 2000],
+      ['entertainment', 1000],
+    ]);
   });
 });

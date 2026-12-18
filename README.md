@@ -40,9 +40,10 @@ budget:
 
 ![Split editor](docs/screenshots/3-split-editor.png)
 
-- **Customer-friendly:** starts with one line, shows a live "£x left to assign", and offers "Add
-  the rest" and "Split evenly". Save only unlocks when the lines add up exactly, and an undo is
-  always there.
+- **Customer-friendly, no calculator needed:** the customer types only the prices of the items
+  they want to move (a £20 jumper, a £10 speaker). The "rest of the payment" line is worked out
+  automatically (here £54.30 stays in Groceries), so the split always adds up. Items that cost
+  more than the payment are flagged before saving, and an undo is always there.
 - **Secure:** the original transaction is **never modified**. Splits are stored separately,
   re-validated on the server, versioned (so two devices cannot overwrite each other) and written
   to an audit trail. Security rules stop any client writing them directly.

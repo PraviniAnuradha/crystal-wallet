@@ -1353,3 +1353,29 @@ fieldset {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Auto-balanced "rest of the payment" line */
+.split-rest {
+  background: var(--accent-soft);
+  border-color: transparent;
+}
+.split-rest-over {
+  background: var(--warn-soft);
+}
+.label-text {
+  font-weight: 600;
+}
+.auto-amount {
+  display: flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 2px dashed var(--muted);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.auto-note {
+  font-size: 13px;
+  color: var(--muted);
+}

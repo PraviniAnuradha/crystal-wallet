@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  autoBalance,
+  balancedItems,
   defaultSplit,
   remainingToAllocate,
   splitEvenly,
@@ -141,5 +143,46 @@ describe('helpers', () => {
   it('splits evenly without losing pennies', () => {
     expect(splitEvenly(1000, 3)).toEqual([334, 333, 333]);
     expect(splitEvenly(8430, 4).reduce((a, b) => a + b)).toBe(8430);
+  });
+});
+
+describe('auto-balancing split', () => {
+  it('works out the rest of the payment from the item prices', () => {
+    expect(autoBalance(tx(), [2000, 1000])).toEqual({
+      restPence: 5430,
+      over: false,
+      itemsValid: true,
+    });
+  });
+
+  it('flags items that add up to more than the payment', () => {
+    expect(autoBalance(tx(), [8000, 1000])).toMatchObject({ restPence: -570, over: true });
+  });
+
+  it('treats blank or invalid item prices as not yet valid, without breaking the total', () => {
+    expect(autoBalance(tx(), [2000, null])).toEqual({
+      restPence: 6430,
+      over: false,
+      itemsValid: false,
+    });
+  });
+
+  it('always produces a split the server accepts', () => {
+    const rest = { id: 'rest', label: 'Food', category: 'groceries' as const };
+    const items = [
+      { id: 'a', label: 'Jumper', category: 'clothing' as const, amountPence: 2000 },
+      { id: 'b', label: 'Speaker', category: 'entertainment' as const, amountPence: 1000 },
+    ];
+    const { restPence } = autoBalance(
+      tx(),
+      items.map((i) => i.amountPence),
+    );
+    expect(validateAllocation(tx(), balancedItems(rest, items, restPence)).ok).toBe(true);
+  });
+
+  it('leaves out the rest line when the items use the whole payment', () => {
+    const items = [{ id: 'a', label: '', category: 'clothing' as const, amountPence: 8430 }];
+    const out = balancedItems({ id: 'rest', label: '', category: 'groceries' }, items, 0);
+    expect(out).toEqual(items);
   });
 });
