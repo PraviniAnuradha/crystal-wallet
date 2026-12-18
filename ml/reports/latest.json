@@ -1,0 +1,7 @@
+{
+  "categoriser_macro_f1": 0.7377,
+  "anomaly_precision_at_k": 0.9,
+  "anomaly_recall_at_k": 0.9,
+  "baseline_mape": 0.0541,
+  "gbr_mape": 0.0733
+}

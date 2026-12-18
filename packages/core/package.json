@@ -1,0 +1,26 @@
+{
+  "name": "@crystal/core",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Shared domain logic for Crystal Wallet: money, categories, bill splitting, budgets, ML inference, fraud scoring, KYC validation and app-lock policy.",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./model/categoriser.json": "./model/categoriser.json"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "build": "tsc --noEmit"
+  },
+  "dependencies": {
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "typescript": "~5.7.2",
+    "vitest": "^2.1.8"
+  }
+}
