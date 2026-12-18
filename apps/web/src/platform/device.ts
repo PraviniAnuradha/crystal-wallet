@@ -52,12 +52,20 @@ export const webBiometrics: BiometricAuthenticator = {
         publicKey: {
           challenge: challenge(),
           rp: { name: 'Crystal Wallet' },
-          user: { id: crypto.getRandomValues(new Uint8Array(16)), name: userLabel, displayName: userLabel },
+          user: {
+            id: crypto.getRandomValues(new Uint8Array(16)),
+            name: userLabel,
+            displayName: userLabel,
+          },
           pubKeyCredParams: [
             { type: 'public-key', alg: -7 },
             { type: 'public-key', alg: -257 },
           ],
-          authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'discouraged' },
+          authenticatorSelection: {
+            authenticatorAttachment: 'platform',
+            userVerification: 'required',
+            residentKey: 'discouraged',
+          },
           timeout: 60_000,
           attestation: 'none',
         },

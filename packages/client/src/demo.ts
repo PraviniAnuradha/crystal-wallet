@@ -18,7 +18,17 @@ import {
   type Transaction,
 } from '@crystal/core';
 import modelJson from '@crystal/core/model/categoriser.json';
-import { EMPTY_SNAPSHOT, WalletError, type AuthApi, type KycDetails, type KycUpload, type PayResult, type SessionUser, type WalletApi, type WalletSnapshot } from './api';
+import {
+  EMPTY_SNAPSHOT,
+  WalletError,
+  type AuthApi,
+  type KycDetails,
+  type KycUpload,
+  type PayResult,
+  type SessionUser,
+  type WalletApi,
+  type WalletSnapshot,
+} from './api';
 import { Observable } from './store';
 
 const model = modelJson as unknown as CategoriserModel;
@@ -57,7 +67,12 @@ export class DemoWalletApi implements WalletApi {
   constructor(private readonly today = new Date()) {
     const demo = buildDemoDataset(today);
     this.accounts.set(DEMO_EMAIL, {
-      user: { uid: demo.profile.uid, email: DEMO_EMAIL, emailVerified: true, displayName: demo.profile.displayName },
+      user: {
+        uid: demo.profile.uid,
+        email: DEMO_EMAIL,
+        emailVerified: true,
+        displayName: demo.profile.displayName,
+      },
       password: DEMO_PASSWORD,
       idempotency: new Map(),
       snapshot: {
@@ -90,18 +105,28 @@ export class DemoWalletApi implements WalletApi {
       await wait(400);
       const acc = this.accounts.get(email.trim().toLowerCase());
       if (!acc || acc.password !== password) {
-        throw new WalletError('The email or password is not right. Check them and try again.', 'auth/invalid-credential');
+        throw new WalletError(
+          'The email or password is not right. Check them and try again.',
+          'auth/invalid-credential',
+        );
       }
       this.activate(acc);
       return acc.user;
     },
     signUp: async (input) => {
       const parsed = signUpSchema.safeParse({ ...input, acceptTerms: true });
-      if (!parsed.success) throw new WalletError(parsed.error.issues[0]?.message ?? 'Invalid details', 'invalid-argument');
+      if (!parsed.success)
+        throw new WalletError(
+          parsed.error.issues[0]?.message ?? 'Invalid details',
+          'invalid-argument',
+        );
       await wait(500);
       const email = parsed.data.email;
       if (this.accounts.has(email)) {
-        throw new WalletError('If that email can be used, we have sent next steps to it.', 'auth/email-already-in-use');
+        throw new WalletError(
+          'If that email can be used, we have sent next steps to it.',
+          'auth/email-already-in-use',
+        );
       }
       const uid = `demo-${this.nextId++}`;
       const now = new Date().toISOString();
@@ -111,8 +136,23 @@ export class DemoWalletApi implements WalletApi {
         idempotency: new Map(),
         snapshot: {
           status: 'ready',
-          profile: { uid, email, displayName: parsed.data.displayName, kycStatus: 'not_started', createdAt: now, marketingConsent: input.marketingConsent },
-          wallet: { uid, balancePence: 0, cashbackPence: 0, currency: 'GBP', accountLast4: '7316', frozen: false, updatedAt: now },
+          profile: {
+            uid,
+            email,
+            displayName: parsed.data.displayName,
+            kycStatus: 'not_started',
+            createdAt: now,
+            marketingConsent: input.marketingConsent,
+          },
+          wallet: {
+            uid,
+            balancePence: 0,
+            cashbackPence: 0,
+            currency: 'GBP',
+            accountLast4: '7316',
+            frozen: false,
+            updatedAt: now,
+          },
           transactions: [],
           allocations: new Map(),
           offers: buildDemoDataset().offers.map((o) => ({ ...o, active: false })),
@@ -148,27 +188,56 @@ export class DemoWalletApi implements WalletApi {
   }
 
   // ── KYC ───────────────────────────────────────────────────────────────────
-  async submitKyc(details: KycDetails, _document: KycUpload, _selfie: KycUpload): Promise<{ status: KycStatus; reasons?: string[] }> {
+  async submitKyc(
+    details: KycDetails,
+    _document: KycUpload,
+    _selfie: KycUpload,
+  ): Promise<{ status: KycStatus; reasons?: string[] }> {
     const acc = this.current();
     const parsed = kycSubmissionSchema().safeParse({
       ...details,
       documentPath: `kyc/${acc.user.uid}/document-1.jpg`,
       selfiePath: `kyc/${acc.user.uid}/selfie-1.jpg`,
     });
-    if (!parsed.success) throw new WalletError(parsed.error.issues[0]?.message ?? 'Check your details', 'invalid-argument');
+    if (!parsed.success)
+      throw new WalletError(
+        parsed.error.issues[0]?.message ?? 'Check your details',
+        'invalid-argument',
+      );
     this.patch((s) => ({ ...s, profile: s.profile && { ...s.profile, kycStatus: 'pending' } }));
     await wait(1800); // provider checks
     const last = details.legalLastName.toLowerCase();
-    const status: KycStatus = last.startsWith('reject') ? 'rejected' : last.startsWith('review') ? 'manual_review' : 'approved';
+    const status: KycStatus = last.startsWith('reject')
+      ? 'rejected'
+      : last.startsWith('review')
+        ? 'manual_review'
+        : 'approved';
     this.patch((s) => ({
       ...s,
-      profile: s.profile && { ...s.profile, kycStatus: status, displayName: `${details.legalFirstName} ${details.legalLastName}` },
+      profile: s.profile && {
+        ...s.profile,
+        kycStatus: status,
+        displayName: `${details.legalFirstName} ${details.legalLastName}`,
+      },
     }));
-    return { status, reasons: status === 'rejected' ? ['document_unreadable'] : status === 'manual_review' ? ['sanctions_possible_match'] : [] };
+    return {
+      status,
+      reasons:
+        status === 'rejected'
+          ? ['document_unreadable']
+          : status === 'manual_review'
+            ? ['sanctions_possible_match']
+            : [],
+    };
   }
 
   // ── Money ─────────────────────────────────────────────────────────────────
-  async payByQr(input: { qr: string; amountPence?: number; idempotencyKey: string; acknowledgeRisk?: boolean }): Promise<PayResult> {
+  async payByQr(input: {
+    qr: string;
+    amountPence?: number;
+    idempotencyKey: string;
+    acknowledgeRisk?: boolean;
+  }): Promise<PayResult> {
     const acc = this.requireApproved();
     const cached = acc.idempotency.get(input.idempotencyKey);
     if (cached) return cached as PayResult;
@@ -176,7 +245,12 @@ export class DemoWalletApi implements WalletApi {
 
     const decoded = decodeQr(input.qr);
     if (!decoded.ok) {
-      const msg = { not_crystal: 'This is not a Crystal Wallet payment code.', damaged: 'This code could not be read.', expired: 'This payment code has expired.', invalid: 'This payment code is not valid.' };
+      const msg = {
+        not_crystal: 'This is not a Crystal Wallet payment code.',
+        damaged: 'This code could not be read.',
+        expired: 'This payment code has expired.',
+        invalid: 'This payment code is not valid.',
+      };
       throw new WalletError(msg[decoded.reason], 'invalid-argument');
     }
     const amount = decoded.payload.amountPence ?? input.amountPence;
@@ -186,13 +260,26 @@ export class DemoWalletApi implements WalletApi {
 
     const s = acc.snapshot;
     const wallet = s.wallet!;
-    if (wallet.balancePence < amount) throw new WalletError('You do not have enough money for this payment.', 'failed-precondition');
+    if (wallet.balancePence < amount)
+      throw new WalletError(
+        'You do not have enough money for this payment.',
+        'failed-precondition',
+      );
 
     const createdAt = new Date().toISOString();
-    const risk = scoreRisk(extractFeatures({ amountPence: -amount, merchantName: merchant.name, createdAt }, s.transactions, wallet.balancePence));
-    if (risk.level === 'high' && !input.acknowledgeRisk) return { status: 'needs_confirmation', risk };
+    const risk = scoreRisk(
+      extractFeatures(
+        { amountPence: -amount, merchantName: merchant.name, createdAt },
+        s.transactions,
+        wallet.balancePence,
+      ),
+    );
+    if (risk.level === 'high' && !input.acknowledgeRisk)
+      return { status: 'needs_confirmation', risk };
 
-    const prediction = merchant.category ? null : predictCategory(model, merchant.name, 'QR PAYMENT');
+    const prediction = merchant.category
+      ? null
+      : predictCategory(model, merchant.name, 'QR PAYMENT');
     const offer = s.offers.find((o) => o.active && o.merchantName === merchant.name);
     const cashbackPence = percentOf(amount, offer?.ratePercent ?? 1);
     const tx: Transaction = {
@@ -215,9 +302,21 @@ export class DemoWalletApi implements WalletApi {
     this.patch((x) => ({
       ...x,
       transactions: [tx, ...x.transactions],
-      wallet: { ...wallet, balancePence, cashbackPence: wallet.cashbackPence + cashbackPence, updatedAt: createdAt },
+      wallet: {
+        ...wallet,
+        balancePence,
+        cashbackPence: wallet.cashbackPence + cashbackPence,
+        updatedAt: createdAt,
+      },
     }));
-    const result: PayResult = { status: 'paid', transactionId: tx.id, amountPence: amount, cashbackPence, category: tx.category, balancePence };
+    const result: PayResult = {
+      status: 'paid',
+      transactionId: tx.id,
+      amountPence: amount,
+      cashbackPence,
+      category: tx.category,
+      balancePence,
+    };
     acc.idempotency.set(input.idempotencyKey, result);
     return result;
   }
@@ -225,7 +324,16 @@ export class DemoWalletApi implements WalletApi {
   async createPaymentRequest(amountPence: number | null, reference: string) {
     const acc = this.requireApproved();
     const expiresAt = Math.floor(Date.now() / 1000) + 15 * 60;
-    return { qr: encodeQr({ type: 'person', payeeId: acc.user.uid.replace(/[^\w-]/g, ''), amountPence, reference, expiresAt }), expiresAt };
+    return {
+      qr: encodeQr({
+        type: 'person',
+        payeeId: acc.user.uid.replace(/[^\w-]/g, ''),
+        amountPence,
+        reference,
+        expiresAt,
+      }),
+      expiresAt,
+    };
   }
 
   async topUp(amountPence: number, idempotencyKey: string) {
@@ -243,7 +351,19 @@ export class DemoWalletApi implements WalletApi {
       ...s,
       wallet: { ...wallet, balancePence, updatedAt: createdAt },
       transactions: [
-        { id: `tu${this.nextId++}`, uid: acc.user.uid, amountPence, merchantName: 'Top-up from debit card', description: 'TOP UP', method: 'top_up', category: 'transfers', categorySource: 'system', cashbackPence: 0, reference: `TU-${Date.now().toString(36).toUpperCase()}`, createdAt },
+        {
+          id: `tu${this.nextId++}`,
+          uid: acc.user.uid,
+          amountPence,
+          merchantName: 'Top-up from debit card',
+          description: 'TOP UP',
+          method: 'top_up',
+          category: 'transfers',
+          categorySource: 'system',
+          cashbackPence: 0,
+          reference: `TU-${Date.now().toString(36).toUpperCase()}`,
+          createdAt,
+        },
         ...s.transactions,
       ],
     }));
@@ -264,7 +384,19 @@ export class DemoWalletApi implements WalletApi {
       ...s,
       wallet: { ...wallet, balancePence, cashbackPence: 0, updatedAt: createdAt },
       transactions: [
-        { id: `cb${this.nextId++}`, uid: acc.user.uid, amountPence: moved, merchantName: 'Cashback moved to balance', description: 'CASHBACK', method: 'cashback', category: 'income', categorySource: 'system', cashbackPence: 0, reference: `CB-${Date.now().toString(36).toUpperCase()}`, createdAt },
+        {
+          id: `cb${this.nextId++}`,
+          uid: acc.user.uid,
+          amountPence: moved,
+          merchantName: 'Cashback moved to balance',
+          description: 'CASHBACK',
+          method: 'cashback',
+          category: 'income',
+          categorySource: 'system',
+          cashbackPence: 0,
+          reference: `CB-${Date.now().toString(36).toUpperCase()}`,
+          createdAt,
+        },
         ...s.transactions,
       ],
     }));
@@ -280,9 +412,22 @@ export class DemoWalletApi implements WalletApi {
     const result = validateAllocation(tx, items);
     if (!result.ok) throw new WalletError(result.error.message, result.error.code, result.error);
     const current = acc.snapshot.allocations.get(transactionId)?.version ?? 0;
-    if (current !== expectedVersion) throw new WalletError('This split was changed on another device. Refresh and try again.', 'aborted');
-    const allocation: Allocation = { transactionId, uid: acc.user.uid, items: result.items, version: current + 1, updatedAt: new Date().toISOString() };
-    this.patch((s) => ({ ...s, allocations: new Map(s.allocations).set(transactionId, allocation) }));
+    if (current !== expectedVersion)
+      throw new WalletError(
+        'This split was changed on another device. Refresh and try again.',
+        'aborted',
+      );
+    const allocation: Allocation = {
+      transactionId,
+      uid: acc.user.uid,
+      items: result.items,
+      version: current + 1,
+      updatedAt: new Date().toISOString(),
+    };
+    this.patch((s) => ({
+      ...s,
+      allocations: new Map(s.allocations).set(transactionId, allocation),
+    }));
     return { version: allocation.version };
   }
 
@@ -296,7 +441,10 @@ export class DemoWalletApi implements WalletApi {
   }
 
   async setOfferActive(offerId: string, active: boolean) {
-    this.patch((s) => ({ ...s, offers: s.offers.map((o) => (o.id === offerId ? { ...o, active } : o)) }));
+    this.patch((s) => ({
+      ...s,
+      offers: s.offers.map((o) => (o.id === offerId ? { ...o, active } : o)),
+    }));
   }
 
   async setBudget(category: Category, limitPence: number | null) {
@@ -306,16 +454,46 @@ export class DemoWalletApi implements WalletApi {
     }
     this.patch((s) => ({
       ...s,
-      budgets: [...s.budgets.filter((b) => b.category !== category), ...(limitPence ? [{ category, limitPence }] : [])],
+      budgets: [
+        ...s.budgets.filter((b) => b.category !== category),
+        ...(limitPence ? [{ category, limitPence }] : []),
+      ],
     }));
   }
 
   sampleMerchantCodes() {
     const exp = Math.floor(Date.now() / 1000) + 3600;
     return [
-      { label: 'Coffee at Bramble & Co. (£4.80)', qr: encodeQr({ type: 'merchant', payeeId: 'm_bramble', amountPence: 480, reference: 'TILL 2', expiresAt: exp }) },
-      { label: 'Wellspring Pharmacy (enter amount)', qr: encodeQr({ type: 'merchant', payeeId: 'm_wellspring', amountPence: null, reference: '', expiresAt: exp }) },
-      { label: 'Suspicious: gift cards (£950)', qr: encodeQr({ type: 'merchant', payeeId: 'm_quickgift', amountPence: 95_000, reference: 'ORDER 77', expiresAt: exp }) },
+      {
+        label: 'Coffee at Bramble & Co. (£4.80)',
+        qr: encodeQr({
+          type: 'merchant',
+          payeeId: 'm_bramble',
+          amountPence: 480,
+          reference: 'TILL 2',
+          expiresAt: exp,
+        }),
+      },
+      {
+        label: 'Wellspring Pharmacy (enter amount)',
+        qr: encodeQr({
+          type: 'merchant',
+          payeeId: 'm_wellspring',
+          amountPence: null,
+          reference: '',
+          expiresAt: exp,
+        }),
+      },
+      {
+        label: 'Suspicious: gift cards (£950)',
+        qr: encodeQr({
+          type: 'merchant',
+          payeeId: 'm_quickgift',
+          amountPence: 95_000,
+          reference: 'ORDER 77',
+          expiresAt: exp,
+        }),
+      },
     ];
   }
 
@@ -335,7 +513,11 @@ export class DemoWalletApi implements WalletApi {
   private requireApproved(): Account {
     const acc = this.current();
     if (acc.snapshot.profile?.kycStatus !== 'approved') {
-      throw new WalletError('Finish verifying your identity to use your wallet.', 'failed-precondition', { reason: 'kyc_required' });
+      throw new WalletError(
+        'Finish verifying your identity to use your wallet.',
+        'failed-precondition',
+        { reason: 'kyc_required' },
+      );
     }
     return acc;
   }

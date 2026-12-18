@@ -1,0 +1,19 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      firebase:
+        patterns: ['firebase*', '@firebase/*']
+      expo:
+        patterns: ['expo*', 'react-native*', '@react-navigation/*']
+  - package-ecosystem: pip
+    directory: /ml
+    schedule:
+      interval: monthly
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

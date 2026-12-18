@@ -7,7 +7,16 @@ import {
   type WalletApi,
   type WalletSnapshot,
 } from '@crystal/client';
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import { AppState, type AppStateStatus } from 'react-native';
 import { nativeBiometrics, secureStorage } from './platform';
 
@@ -34,17 +43,34 @@ export function WalletProvider({ api, children }: { api: WalletApi; children: Re
   const [snapshot, setSnapshot] = useState<WalletSnapshot>(EMPTY_SNAPSHOT);
   const [lockPhase, setLockPhase] = useState<LockPhase>('checking');
   // 60k PBKDF2 rounds: keeps unlock under ~1s on mid-range phones; the hash also sits in the Keychain/Keystore.
-  const lock = useMemo(() => new AppLockService(secureStorage, nativeBiometrics, Date.now, 60_000), []);
+  const lock = useMemo(
+    () => new AppLockService(secureStorage, nativeBiometrics, Date.now, 60_000),
+    [],
+  );
   const backgroundedAt = useRef<number | null>(null);
 
-  useEffect(() => api.auth.onChange((u) => { setUser(u); setAuthReady(true); }), [api]);
+  useEffect(
+    () =>
+      api.auth.onChange((u) => {
+        setUser(u);
+        setAuthReady(true);
+      }),
+    [api],
+  );
   useEffect(() => api.subscribe(setSnapshot), [api]);
 
   useEffect(() => {
     if (!user) return setLockPhase('checking');
     let live = true;
-    void lock.hasPasscode(user.uid).then((has) => live && setLockPhase((p) => (!has ? 'needs_setup' : p === 'unlocked' ? p : 'locked')));
-    return () => { live = false; };
+    void lock
+      .hasPasscode(user.uid)
+      .then(
+        (has) =>
+          live && setLockPhase((p) => (!has ? 'needs_setup' : p === 'unlocked' ? p : 'locked')),
+      );
+    return () => {
+      live = false;
+    };
   }, [user, lock]);
 
   // Lock when the app goes to the background (after a 30-second grace period, so
@@ -52,12 +78,19 @@ export function WalletProvider({ api, children }: { api: WalletApi; children: Re
   useEffect(() => {
     const onChange = (state: AppStateStatus) => {
       if (state !== 'active') backgroundedAt.current = Date.now();
-      else if (backgroundedAt.current && Date.now() - backgroundedAt.current > 30_000) setLockPhase((p) => (p === 'unlocked' ? 'locked' : p));
+      else if (backgroundedAt.current && Date.now() - backgroundedAt.current > 30_000)
+        setLockPhase((p) => (p === 'unlocked' ? 'locked' : p));
       else lock.touch();
     };
     const sub = AppState.addEventListener('change', onChange);
-    const timer = setInterval(() => lock.shouldLock() && setLockPhase((p) => (p === 'unlocked' ? 'locked' : p)), 10_000);
-    return () => { sub.remove(); clearInterval(timer); };
+    const timer = setInterval(
+      () => lock.shouldLock() && setLockPhase((p) => (p === 'unlocked' ? 'locked' : p)),
+      10_000,
+    );
+    return () => {
+      sub.remove();
+      clearInterval(timer);
+    };
   }, [lock]);
 
   const signOut = useCallback(async () => {
@@ -68,7 +101,20 @@ export function WalletProvider({ api, children }: { api: WalletApi; children: Re
   const insights = useMemo(() => deriveInsights(snapshot), [snapshot]);
 
   return (
-    <WalletContext.Provider value={{ api, user, authReady, snapshot, insights, lock, lockPhase, setLockPhase, signOut, touch: () => lock.touch() }}>
+    <WalletContext.Provider
+      value={{
+        api,
+        user,
+        authReady,
+        snapshot,
+        insights,
+        lock,
+        lockPhase,
+        setLockPhase,
+        signOut,
+        touch: () => lock.touch(),
+      }}
+    >
       {children}
     </WalletContext.Provider>
   );

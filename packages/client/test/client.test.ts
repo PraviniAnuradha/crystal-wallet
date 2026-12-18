@@ -1,5 +1,14 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { AppLockService, DEMO_EMAIL, DEMO_PASSWORD, DemoWalletApi, deriveInsights, MemoryStorage, uuid, type WalletSnapshot } from '../src';
+import {
+  AppLockService,
+  DEMO_EMAIL,
+  DEMO_PASSWORD,
+  DemoWalletApi,
+  deriveInsights,
+  MemoryStorage,
+  uuid,
+  type WalletSnapshot,
+} from '../src';
 
 describe('AppLockService', () => {
   let now = 0;
@@ -62,10 +71,21 @@ describe('DemoWalletApi', () => {
 
   it('blocks money movement until KYC is approved', async () => {
     const api = new DemoWalletApi();
-    await api.auth.signUp({ displayName: 'Sam', email: 'sam@example.co.uk', password: 'granite-otter-lantern', marketingConsent: false });
+    await api.auth.signUp({
+      displayName: 'Sam',
+      email: 'sam@example.co.uk',
+      password: 'granite-otter-lantern',
+      marketingConsent: false,
+    });
     await expect(api.topUp(1000, uuid())).rejects.toThrow('verifying your identity');
     const result = await api.submitKyc(
-      { legalFirstName: 'Sam', legalLastName: 'Taylor', dateOfBirth: '1995-04-02', address: { line1: '1 Union St', town: 'Aberdeen', postcode: 'AB11 6BA' }, documentType: 'passport' },
+      {
+        legalFirstName: 'Sam',
+        legalLastName: 'Taylor',
+        dateOfBirth: '1995-04-02',
+        address: { line1: '1 Union St', town: 'Aberdeen', postcode: 'AB11 6BA' },
+        documentType: 'passport',
+      },
       { data: 'x', contentType: 'image/jpeg' },
       { data: 'x', contentType: 'image/jpeg' },
     );
@@ -93,7 +113,13 @@ describe('DemoWalletApi', () => {
     const tx = latest(api).transactions.find((t) => t.amountPence === -8430)!;
     const original = structuredClone(tx);
 
-    await expect(api.saveAllocation(tx.id, [{ id: 'a', label: '', category: 'clothing', amountPence: 100 }], 0)).rejects.toThrow('add up');
+    await expect(
+      api.saveAllocation(
+        tx.id,
+        [{ id: 'a', label: '', category: 'clothing', amountPence: 100 }],
+        0,
+      ),
+    ).rejects.toThrow('add up');
     await api.saveAllocation(
       tx.id,
       [
@@ -106,7 +132,9 @@ describe('DemoWalletApi', () => {
     const after = latest(api);
     expect(after.transactions.find((t) => t.id === tx.id)).toEqual(original);
     expect(after.allocations.get(tx.id)?.version).toBe(1);
-    await expect(api.saveAllocation(tx.id, after.allocations.get(tx.id)!.items, 0)).rejects.toThrow('another device');
+    await expect(api.saveAllocation(tx.id, after.allocations.get(tx.id)!.items, 0)).rejects.toThrow(
+      'another device',
+    );
 
     const insights = deriveInsights(after, new Date('2026-12-18T12:00:00Z'));
     expect(insights.current?.byCategory.health).toBeGreaterThanOrEqual(800);

@@ -29,7 +29,9 @@ export function Settings() {
           <div className="setting">
             <div>
               <strong id="bio-label">Unlock with biometrics</strong>
-              <p className="muted small">{bioAvailable ? lock.biometricLabel() : 'Not available on this device or browser'}</p>
+              <p className="muted small">
+                {bioAvailable ? lock.biometricLabel() : 'Not available on this device or browser'}
+              </p>
             </div>
             <button
               type="button"
@@ -52,7 +54,9 @@ export function Settings() {
               <strong>Auto-lock</strong>
               <p className="muted small">After 5 minutes without use, and when you leave the app</p>
             </div>
-            <Button variant="secondary" onClick={lockNow}>Lock now</Button>
+            <Button variant="secondary" onClick={lockNow}>
+              Lock now
+            </Button>
           </div>
           {changing ? (
             <PasscodeInput
@@ -76,20 +80,43 @@ export function Settings() {
               }}
             />
           ) : (
-            <Button variant="secondary" onClick={() => setChanging(true)}>Change passcode</Button>
+            <Button variant="secondary" onClick={() => setChanging(true)}>
+              Change passcode
+            </Button>
           )}
         </Card>
 
         <Card className="stack" label="Account">
           <h2>Account</h2>
           <dl className="summary-list">
-            <div><dt>Name</dt><dd>{snapshot.profile?.displayName}</dd></div>
-            <div><dt>Email</dt><dd>{user.email}</dd></div>
-            <div><dt>Identity check</dt><dd>{snapshot.profile?.kycStatus === 'approved' ? 'Verified' : snapshot.profile?.kycStatus}</dd></div>
-            <div><dt>Account</dt><dd>Ending {snapshot.wallet?.accountLast4}</dd></div>
-            <div><dt>Back end</dt><dd>{api.mode === 'demo' ? 'Demo (in-memory)' : 'Firebase (europe-west2)'}</dd></div>
+            <div>
+              <dt>Name</dt>
+              <dd>{snapshot.profile?.displayName}</dd>
+            </div>
+            <div>
+              <dt>Email</dt>
+              <dd>{user.email}</dd>
+            </div>
+            <div>
+              <dt>Identity check</dt>
+              <dd>
+                {snapshot.profile?.kycStatus === 'approved'
+                  ? 'Verified'
+                  : snapshot.profile?.kycStatus}
+              </dd>
+            </div>
+            <div>
+              <dt>Account</dt>
+              <dd>Ending {snapshot.wallet?.accountLast4}</dd>
+            </div>
+            <div>
+              <dt>Back end</dt>
+              <dd>{api.mode === 'demo' ? 'Demo (in-memory)' : 'Firebase (europe-west2)'}</dd>
+            </div>
           </dl>
-          <Button variant="danger" onClick={signOut}>Sign out</Button>
+          <Button variant="danger" onClick={signOut}>
+            Sign out
+          </Button>
         </Card>
       </div>
     </>

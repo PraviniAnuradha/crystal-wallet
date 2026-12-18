@@ -29,7 +29,19 @@ export interface CategoryPrediction {
   alternatives: { category: Category; confidence: number }[];
 }
 
-const STOPWORDS = new Set(['ltd', 'limited', 'plc', 'uk', 'the', 'and', 'of', 'co', 'gb', 'www', 'com']);
+const STOPWORDS = new Set([
+  'ltd',
+  'limited',
+  'plc',
+  'uk',
+  'the',
+  'and',
+  'of',
+  'co',
+  'gb',
+  'www',
+  'com',
+]);
 
 export function tokenize(text: string): string[] {
   const words = text

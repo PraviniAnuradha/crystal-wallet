@@ -44,7 +44,9 @@ export function LockScreen() {
       case 'unlocked':
         return unlocked();
       case 'retry':
-        setError(`That passcode is not right. ${r.attemptsLeft} ${r.attemptsLeft === 1 ? 'try' : 'tries'} left before you need to sign in again.`);
+        setError(
+          `That passcode is not right. ${r.attemptsLeft} ${r.attemptsLeft === 1 ? 'try' : 'tries'} left before you need to sign in again.`,
+        );
         if (r.waitMs) {
           setWaitUntil(Date.now() + r.waitMs);
           setNow(Date.now());
@@ -63,20 +65,37 @@ export function LockScreen() {
     <div className="lock-screen">
       <main className="lock-card" aria-labelledby="lock-title">
         <Logo />
-        <div className="lock-icon" aria-hidden="true"><Icon name="lock" size={28} /></div>
-        <h1 id="lock-title">Welcome back{user.displayName ? `, ${user.displayName.split(' ')[0]}` : ''}</h1>
-        <p className="hint">Crystal locks itself after 5 minutes without use to keep your money safe.</p>
+        <div className="lock-icon" aria-hidden="true">
+          <Icon name="lock" size={28} />
+        </div>
+        <h1 id="lock-title">
+          Welcome back{user.displayName ? `, ${user.displayName.split(' ')[0]}` : ''}
+        </h1>
+        <p className="hint">
+          Crystal locks itself after 5 minutes without use to keep your money safe.
+        </p>
         {waitSeconds > 0 ? (
-          <p role="status" className="callout">Too many attempts. Try again in {waitSeconds} seconds.</p>
+          <p role="status" className="callout">
+            Too many attempts. Try again in {waitSeconds} seconds.
+          </p>
         ) : (
-          <PasscodeInput label="Enter your passcode" value={code} onChange={setCode} onComplete={submit} error={error} autoFocus={!bio} />
+          <PasscodeInput
+            label="Enter your passcode"
+            value={code}
+            onChange={setCode}
+            onComplete={submit}
+            error={error}
+            autoFocus={!bio}
+          />
         )}
         {bio ? (
           <Button variant="secondary" onClick={tryBiometrics}>
             <Icon name="fingerprint" /> Unlock with biometrics
           </Button>
         ) : null}
-        <Button variant="ghost" onClick={signOut}>Forgotten passcode? Sign in again</Button>
+        <Button variant="ghost" onClick={signOut}>
+          Forgotten passcode? Sign in again
+        </Button>
       </main>
     </div>
   );

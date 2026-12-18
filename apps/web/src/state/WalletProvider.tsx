@@ -7,7 +7,16 @@ import {
   type WalletApi,
   type WalletSnapshot,
 } from '@crystal/client';
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import { webBiometrics, webStorage } from '../platform/device';
 
 type LockPhase = 'checking' | 'needs_setup' | 'locked' | 'unlocked';
@@ -72,7 +81,8 @@ export function WalletProvider({ api, children }: { api: WalletApi; children: Re
     const events = ['pointerdown', 'keydown', 'scroll', 'touchstart'] as const;
     events.forEach((e) => window.addEventListener(e, touch, { passive: true }));
     const timer = window.setInterval(() => lock.shouldLock() && setLockPhase('locked'), 10_000);
-    const onVisible = () => document.visibilityState === 'visible' && lock.shouldLock() && setLockPhase('locked');
+    const onVisible = () =>
+      document.visibilityState === 'visible' && lock.shouldLock() && setLockPhase('locked');
     document.addEventListener('visibilitychange', onVisible);
     return () => {
       events.forEach((e) => window.removeEventListener(e, touch));

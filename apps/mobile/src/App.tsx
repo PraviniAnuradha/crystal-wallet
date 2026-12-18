@@ -26,7 +26,11 @@ function HomeStackScreen() {
   return (
     <HomeStack.Navigator>
       <HomeStack.Screen name="Home" component={HomeScreen} options={{ headerShown: false }} />
-      <HomeStack.Screen name="Transaction" component={TransactionScreen} options={{ title: 'Payment' }} />
+      <HomeStack.Screen
+        name="Transaction"
+        component={TransactionScreen}
+        options={{ title: 'Payment' }}
+      />
     </HomeStack.Navigator>
   );
 }
@@ -34,8 +38,16 @@ function HomeStackScreen() {
 function TxStackScreen() {
   return (
     <TxStack.Navigator>
-      <TxStack.Screen name="Transactions" component={TransactionsScreen} options={{ headerShown: false }} />
-      <TxStack.Screen name="Transaction" component={TransactionScreen} options={{ title: 'Payment' }} />
+      <TxStack.Screen
+        name="Transactions"
+        component={TransactionsScreen}
+        options={{ headerShown: false }}
+      />
+      <TxStack.Screen
+        name="Transaction"
+        component={TransactionScreen}
+        options={{ title: 'Payment' }}
+      />
     </TxStack.Navigator>
   );
 }
@@ -58,11 +70,19 @@ function MainTabs() {
         tabBarActiveTintColor: t.accent,
         tabBarInactiveTintColor: t.muted,
         tabBarStyle: { backgroundColor: t.surface, borderTopColor: t.line },
-        tabBarIcon: ({ color }) => <Text style={{ color, fontSize: 20 }} importantForAccessibility="no">{ICON[route.name]}</Text>,
+        tabBarIcon: ({ color }) => (
+          <Text style={{ color, fontSize: 20 }} importantForAccessibility="no">
+            {ICON[route.name]}
+          </Text>
+        ),
       })}
     >
       <Tabs.Screen name="HomeTab" component={HomeStackScreen} options={{ title: 'Home' }} />
-      <Tabs.Screen name="TransactionsTab" component={TxStackScreen} options={{ title: 'Activity' }} />
+      <Tabs.Screen
+        name="TransactionsTab"
+        component={TxStackScreen}
+        options={{ title: 'Activity' }}
+      />
       <Tabs.Screen name="PayTab" component={PayScreen} options={{ title: 'Pay' }} />
       <Tabs.Screen name="InsightsTab" component={InsightsScreen} options={{ title: 'Insights' }} />
       <Tabs.Screen name="CashbackTab" component={CashbackScreen} options={{ title: 'Cashback' }} />
@@ -77,9 +97,20 @@ function Gate() {
   const [signUp, setSignUp] = useState(false);
   const t = useTheme();
   if (!authReady || (user && (lockPhase === 'checking' || snapshot.status === 'loading'))) {
-    return <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: t.bg }}><ActivityIndicator size="large" color={t.accent} accessibilityLabel="Loading" /></View>;
+    return (
+      <View
+        style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: t.bg }}
+      >
+        <ActivityIndicator size="large" color={t.accent} accessibilityLabel="Loading" />
+      </View>
+    );
   }
-  if (!user) return signUp ? <SignUpScreen onBack={() => setSignUp(false)} /> : <SignInScreen onCreate={() => setSignUp(true)} />;
+  if (!user)
+    return signUp ? (
+      <SignUpScreen onBack={() => setSignUp(false)} />
+    ) : (
+      <SignInScreen onCreate={() => setSignUp(true)} />
+    );
   if (!user.emailVerified) return <VerifyEmailScreen />;
   if (lockPhase === 'needs_setup') return <SetPasscodeScreen />;
   if (lockPhase === 'locked') return <LockScreen />;

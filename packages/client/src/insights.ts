@@ -30,20 +30,32 @@ export function deriveInsights(s: WalletSnapshot, today = new Date()): Insights 
   const current = months.find((m) => m.month === key);
   const previous = months.filter((m) => m.month < key);
 
-  const recurring = new Set(s.transactions.filter((t) => t.method === 'direct_debit').map((t) => t.id));
+  const recurring = new Set(
+    s.transactions.filter((t) => t.method === 'direct_debit').map((t) => t.id),
+  );
   const thisMonth = lines.filter((l) => l.createdAt.startsWith(key));
-  const discretionary = thisMonth.filter((l) => !recurring.has(l.transactionId)).reduce((a, l) => a + l.amountPence, 0);
+  const discretionary = thisMonth
+    .filter((l) => !recurring.has(l.transactionId))
+    .reduce((a, l) => a + l.amountPence, 0);
 
   // Historical discretionary daily average over previous months.
   const prevDiscretionary = lines
     .filter((l) => l.createdAt.slice(0, 7) < key && !recurring.has(l.transactionId))
     .reduce((a, l) => a + l.amountPence, 0);
-  const historicalDaily = previous.length ? prevDiscretionary / (previous.length * 30.4) : discretionary / Math.max(1, today.getUTCDate());
+  const historicalDaily = previous.length
+    ? prevDiscretionary / (previous.length * 30.4)
+    : discretionary / Math.max(1, today.getUTCDate());
 
   // Direct Debits seen last month on a later day than today are still to come.
   const lastKey = previous.at(-1)?.month;
   const upcoming = s.transactions
-    .filter((t) => t.method === 'direct_debit' && lastKey && t.createdAt.startsWith(lastKey) && new Date(t.createdAt).getUTCDate() > today.getUTCDate())
+    .filter(
+      (t) =>
+        t.method === 'direct_debit' &&
+        lastKey &&
+        t.createdAt.startsWith(lastKey) &&
+        new Date(t.createdAt).getUTCDate() > today.getUTCDate(),
+    )
     .reduce((a, t) => a - t.amountPence, 0);
 
   const totalBudget = s.budgets.reduce((a, b) => a + b.limitPence, 0);

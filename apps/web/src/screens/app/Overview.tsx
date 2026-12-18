@@ -40,22 +40,47 @@ export function Overview() {
         <Card className="balance" label="Available balance">
           <div className="row-between">
             <span className="balance-label">Available balance</span>
-            <button type="button" className="pill-btn" aria-pressed={hidden} onClick={() => setHidden(!hidden)}>
+            <button
+              type="button"
+              className="pill-btn"
+              aria-pressed={hidden}
+              onClick={() => setHidden(!hidden)}
+            >
               <Icon name="eye" size={18} /> {hidden ? 'Show' : 'Hide'}
             </button>
           </div>
-          <p className="balance-amount">{hidden ? '£ • • • •' : formatGBP(wallet?.balancePence ?? 0)}</p>
+          <p className="balance-amount">
+            {hidden ? '£ • • • •' : formatGBP(wallet?.balancePence ?? 0)}
+          </p>
           <div className="button-row">
-            <button type="button" className="btn btn-light" aria-expanded={addOpen} onClick={() => setAddOpen(!addOpen)}>Add money</button>
-            <Link className="btn btn-outline-light" to="/pay">Scan to pay</Link>
-            <Link className="btn btn-outline-light" to="/pay?tab=request">Get paid</Link>
+            <button
+              type="button"
+              className="btn btn-light"
+              aria-expanded={addOpen}
+              onClick={() => setAddOpen(!addOpen)}
+            >
+              Add money
+            </button>
+            <Link className="btn btn-outline-light" to="/pay">
+              Scan to pay
+            </Link>
+            <Link className="btn btn-outline-light" to="/pay?tab=request">
+              Get paid
+            </Link>
           </div>
           {addOpen ? (
             <div className="topup">
               <p>Top up from your debit card</p>
               <div className="button-row">
                 {[1000, 2000, 5000].map((p) => (
-                  <button key={p} type="button" className="btn btn-outline-light" onClick={() => topUp(p)} disabled={busy !== null} aria-busy={busy === p || undefined}>
+                  <button
+                    key={p}
+                    type="button"
+                    className="btn btn-outline-light"
+                    onClick={() => topUp(p)}
+                    disabled={busy !== null}
+                    aria-busy={busy === p || undefined}
+                  >
                     {formatGBP(p).replace('.00', '')}
                   </button>
                 ))}
@@ -65,10 +90,13 @@ export function Overview() {
         </Card>
 
         <Card className="stack-sm" label="Month-end forecast">
-          <span className="eyebrow">Forecast for {monthName(new Date().toISOString().slice(0, 7), 'long')}</span>
+          <span className="eyebrow">
+            Forecast for {monthName(new Date().toISOString().slice(0, 7), 'long')}
+          </span>
           <p className="stat">{formatGBP(forecast.projectedTotalPence)}</p>
           <p className="muted">
-            Likely between {formatGBP(forecast.lowPence)} and {formatGBP(forecast.highPence)}, with {forecast.daysRemaining} days to go.
+            Likely between {formatGBP(forecast.lowPence)} and {formatGBP(forecast.highPence)}, with{' '}
+            {forecast.daysRemaining} days to go.
           </p>
           {forecast.safeDailyPence !== null ? (
             <p className={forecast.overBudget ? 'warn-text' : 'ok-text'}>
@@ -80,7 +108,9 @@ export function Overview() {
                   : 'You have used this month’s budget. Check Insights to see where it went.'}
             </p>
           ) : null}
-          <Link to="/insights" className="text-link">See your insights</Link>
+          <Link to="/insights" className="text-link">
+            See your insights
+          </Link>
         </Card>
       </div>
 
@@ -107,7 +137,14 @@ export function Overview() {
                         <span>{CATEGORY_META[cat as keyof typeof CATEGORY_META].label}</span>
                         <span className="num">{formatGBP(pence ?? 0)}</span>
                       </div>
-                      <div className="meter"><span style={{ width: `${((pence ?? 0) / month.totalPence) * 100}%`, background: CATEGORY_META[cat as keyof typeof CATEGORY_META].colour }} /></div>
+                      <div className="meter">
+                        <span
+                          style={{
+                            width: `${((pence ?? 0) / month.totalPence) * 100}%`,
+                            background: CATEGORY_META[cat as keyof typeof CATEGORY_META].colour,
+                          }}
+                        />
+                      </div>
                     </li>
                   ))}
               </ul>
@@ -118,7 +155,9 @@ export function Overview() {
         <Card label="Recent transactions">
           <div className="row-between">
             <h2>Recent</h2>
-            <Link to="/transactions" className="text-link">View all</Link>
+            <Link to="/transactions" className="text-link">
+              View all
+            </Link>
           </div>
           <ul className="tx-list">
             {snapshot.transactions.slice(0, 6).map((t) => (
@@ -126,8 +165,12 @@ export function Overview() {
             ))}
           </ul>
           <div className="cashback-mini">
-            <span>Cashback ready: <strong>{formatGBP(wallet?.cashbackPence ?? 0)}</strong></span>
-            <Button variant="cashback" onClick={() => navigate('/cashback')}>View</Button>
+            <span>
+              Cashback ready: <strong>{formatGBP(wallet?.cashbackPence ?? 0)}</strong>
+            </span>
+            <Button variant="cashback" onClick={() => navigate('/cashback')}>
+              View
+            </Button>
           </div>
         </Card>
       </div>

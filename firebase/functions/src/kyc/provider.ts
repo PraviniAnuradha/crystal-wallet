@@ -53,7 +53,12 @@ export class MockKycProvider implements KycProvider {
         decision: 'manual_review',
         providerReference: ref,
         reasons: ['sanctions_possible_match'],
-        checks: { document: 'clear', faceMatch: 'clear', liveness: 'clear', sanctionsPep: 'consider' },
+        checks: {
+          document: 'clear',
+          faceMatch: 'clear',
+          liveness: 'clear',
+          sanctionsPep: 'consider',
+        },
       };
     }
     return {

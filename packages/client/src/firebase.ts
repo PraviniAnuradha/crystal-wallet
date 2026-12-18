@@ -1,4 +1,12 @@
-import { authErrorMessage, type Allocation, type Budget, type CashbackOffer, type Transaction, type UserProfile, type Wallet } from '@crystal/core';
+import {
+  authErrorMessage,
+  type Allocation,
+  type Budget,
+  type CashbackOffer,
+  type Transaction,
+  type UserProfile,
+  type Wallet,
+} from '@crystal/core';
 import type { FirebaseApp } from 'firebase/app';
 import {
   connectAuthEmulator,
@@ -28,20 +36,48 @@ import {
   updateDoc,
   type Firestore,
 } from 'firebase/firestore';
-import { connectFunctionsEmulator, getFunctions, httpsCallable, type Functions } from 'firebase/functions';
-import { connectStorageEmulator, getStorage, ref, uploadBytes, type FirebaseStorage } from 'firebase/storage';
-import { EMPTY_SNAPSHOT, WalletError, type AuthApi, type KycUpload, type SessionUser, type WalletApi, type WalletSnapshot } from './api';
+import {
+  connectFunctionsEmulator,
+  getFunctions,
+  httpsCallable,
+  type Functions,
+} from 'firebase/functions';
+import {
+  connectStorageEmulator,
+  getStorage,
+  ref,
+  uploadBytes,
+  type FirebaseStorage,
+} from 'firebase/storage';
+import {
+  EMPTY_SNAPSHOT,
+  WalletError,
+  type AuthApi,
+  type KycUpload,
+  type SessionUser,
+  type WalletApi,
+  type WalletSnapshot,
+} from './api';
 import { Observable, uuid } from './store';
 
 const toSession = (u: User | null): SessionUser | null =>
-  u && { uid: u.uid, email: u.email ?? '', emailVerified: u.emailVerified, displayName: u.displayName ?? '' };
+  u && {
+    uid: u.uid,
+    email: u.email ?? '',
+    emailVerified: u.emailVerified,
+    displayName: u.displayName ?? '',
+  };
 
 function wrap(e: unknown): never {
   const err = e as { code?: string; message?: string; details?: Record<string, unknown> };
   const code = err.code ?? 'unknown';
   if (code.startsWith('auth/')) throw new WalletError(authErrorMessage(code), code);
   // Callable errors carry customer-safe messages written in the Cloud Functions.
-  throw new WalletError(err.message ?? 'Something went wrong. Please try again.', code.replace('functions/', ''), err.details);
+  throw new WalletError(
+    err.message ?? 'Something went wrong. Please try again.',
+    code.replace('functions/', ''),
+    err.details,
+  );
 }
 
 export interface FirebaseWalletOptions {
@@ -61,7 +97,10 @@ export class FirebaseWalletApi implements WalletApi {
   private readonly storage: FirebaseStorage;
   private session = new Observable<SessionUser | null>(null);
 
-  constructor(app: FirebaseApp, private readonly opts: FirebaseWalletOptions = {}) {
+  constructor(
+    app: FirebaseApp,
+    private readonly opts: FirebaseWalletOptions = {},
+  ) {
     this.fbAuth = opts.auth ?? getAuth(app);
     this.db = getFirestore(app);
     this.fns = getFunctions(app, 'europe-west2');
@@ -125,17 +164,33 @@ export class FirebaseWalletApi implements WalletApi {
       if (!user) return out.set(EMPTY_SNAPSHOT);
       const uid = user.uid;
       const onErr = (e: Error) => out.update((s) => ({ ...s, status: 'error', error: e.message }));
-      const merge = (p: Partial<WalletSnapshot>) => out.update((s) => ({ ...s, ...p, status: s.profile || p.profile ? 'ready' : s.status }));
+      const merge = (p: Partial<WalletSnapshot>) =>
+        out.update((s) => ({ ...s, ...p, status: s.profile || p.profile ? 'ready' : s.status }));
 
       unsubs.push(
-        onSnapshot(doc(this.db, `users/${uid}`), (d) => merge({ profile: (d.data() as UserProfile) ?? null }), onErr),
+        onSnapshot(
+          doc(this.db, `users/${uid}`),
+          (d) => merge({ profile: (d.data() as UserProfile) ?? null }),
+          onErr,
+        ),
       );
       if (!user.emailVerified) return; // rules require a verified email for money data
       unsubs.push(
-        onSnapshot(doc(this.db, `wallets/${uid}`), (d) => merge({ wallet: (d.data() as Wallet) ?? null }), onErr),
         onSnapshot(
-          query(collection(this.db, `users/${uid}/transactions`), orderBy('createdAt', 'desc'), limit(500)),
-          (q) => merge({ transactions: q.docs.map((d) => ({ ...(d.data() as Transaction), id: d.id })) }),
+          doc(this.db, `wallets/${uid}`),
+          (d) => merge({ wallet: (d.data() as Wallet) ?? null }),
+          onErr,
+        ),
+        onSnapshot(
+          query(
+            collection(this.db, `users/${uid}/transactions`),
+            orderBy('createdAt', 'desc'),
+            limit(500),
+          ),
+          (q) =>
+            merge({
+              transactions: q.docs.map((d) => ({ ...(d.data() as Transaction), id: d.id })),
+            }),
           onErr,
         ),
         onSnapshot(
@@ -143,8 +198,17 @@ export class FirebaseWalletApi implements WalletApi {
           (q) => merge({ allocations: new Map(q.docs.map((d) => [d.id, d.data() as Allocation])) }),
           onErr,
         ),
-        onSnapshot(collection(this.db, `users/${uid}/offers`), (q) => merge({ offers: q.docs.map((d) => ({ ...(d.data() as CashbackOffer), id: d.id })) }), onErr),
-        onSnapshot(collection(this.db, `users/${uid}/budgets`), (q) => merge({ budgets: q.docs.map((d) => d.data() as Budget) }), onErr),
+        onSnapshot(
+          collection(this.db, `users/${uid}/offers`),
+          (q) =>
+            merge({ offers: q.docs.map((d) => ({ ...(d.data() as CashbackOffer), id: d.id })) }),
+          onErr,
+        ),
+        onSnapshot(
+          collection(this.db, `users/${uid}/budgets`),
+          (q) => merge({ budgets: q.docs.map((d) => d.data() as Budget) }),
+          onErr,
+        ),
       );
     });
     const stopOut = out.subscribe(listener);
@@ -163,7 +227,11 @@ export class FirebaseWalletApi implements WalletApi {
     }
   }
 
-  async submitKyc(details: Parameters<WalletApi['submitKyc']>[0], document: KycUpload, selfie: KycUpload) {
+  async submitKyc(
+    details: Parameters<WalletApi['submitKyc']>[0],
+    document: KycUpload,
+    selfie: KycUpload,
+  ) {
     const uid = this.requireUid();
     const upload = async (kind: 'document' | 'selfie', f: KycUpload) => {
       const ext = f.contentType.split('/')[1] ?? 'jpg';
@@ -172,23 +240,40 @@ export class FirebaseWalletApi implements WalletApi {
       await uploadBytes(ref(this.storage, path), blob, { contentType: f.contentType });
       return path;
     };
-    const [documentPath, selfiePath] = await Promise.all([upload('document', document), upload('selfie', selfie)]);
-    return this.call<{ status: UserProfile['kycStatus']; reasons?: string[] }>('submitKyc', { ...details, documentPath, selfiePath });
+    const [documentPath, selfiePath] = await Promise.all([
+      upload('document', document),
+      upload('selfie', selfie),
+    ]);
+    return this.call<{ status: UserProfile['kycStatus']; reasons?: string[] }>('submitKyc', {
+      ...details,
+      documentPath,
+      selfiePath,
+    });
   }
 
-  payByQr = (input: Parameters<WalletApi['payByQr']>[0]) => this.call<Awaited<ReturnType<WalletApi['payByQr']>>>('payByQr', input);
+  payByQr = (input: Parameters<WalletApi['payByQr']>[0]) =>
+    this.call<Awaited<ReturnType<WalletApi['payByQr']>>>('payByQr', input);
   createPaymentRequest = (amountPence: number | null, reference: string) =>
-    this.call<{ qr: string; expiresAt: number }>('createPaymentRequest', { amountPence, reference });
-  topUp = (amountPence: number, idempotencyKey: string) => this.call<{ balancePence: number }>('topUp', { amountPence, idempotencyKey });
+    this.call<{ qr: string; expiresAt: number }>('createPaymentRequest', {
+      amountPence,
+      reference,
+    });
+  topUp = (amountPence: number, idempotencyKey: string) =>
+    this.call<{ balancePence: number }>('topUp', { amountPence, idempotencyKey });
   moveCashback = () => this.call<{ movedPence: number; balancePence: number }>('moveCashback', {});
-  saveAllocation = (transactionId: string, items: Parameters<WalletApi['saveAllocation']>[1], expectedVersion: number) =>
-    this.call<{ version: number }>('saveAllocation', { transactionId, items, expectedVersion });
+  saveAllocation = (
+    transactionId: string,
+    items: Parameters<WalletApi['saveAllocation']>[1],
+    expectedVersion: number,
+  ) => this.call<{ version: number }>('saveAllocation', { transactionId, items, expectedVersion });
   resetAllocation = async (transactionId: string) => {
     await this.call('resetAllocation', { transactionId });
   };
 
   async setOfferActive(offerId: string, active: boolean) {
-    await updateDoc(doc(this.db, `users/${this.requireUid()}/offers/${offerId}`), { active }).catch(wrap);
+    await updateDoc(doc(this.db, `users/${this.requireUid()}/offers/${offerId}`), { active }).catch(
+      wrap,
+    );
   }
 
   async setBudget(category: Budget['category'], limitPence: number | null) {

@@ -14,53 +14,59 @@ import { getKycProvider } from '../kyc/provider';
  *   full date of birth and address go into a server-only document, and images stay
  *   in locked-down Storage.
  */
-export const submitKyc = onCall({ region: REGION, enforceAppCheck: !isEmulator }, async (request) => {
-  const { uid } = requireUser(request);
-  const submission: KycSubmission = parse(kycSubmissionSchema(), request.data);
+export const submitKyc = onCall(
+  { region: REGION, enforceAppCheck: !isEmulator },
+  async (request) => {
+    const { uid } = requireUser(request);
+    const submission: KycSubmission = parse(kycSubmissionSchema(), request.data);
 
-  for (const path of [submission.documentPath, submission.selfiePath]) {
-    if (!path.startsWith(`kyc/${uid}/`)) throw new HttpsError('permission-denied', 'Invalid upload.');
-    const [exists] = await storage.bucket().file(path).exists();
-    if (!exists && !isEmulator) throw new HttpsError('failed-precondition', 'Upload your photos again.');
-  }
+    for (const path of [submission.documentPath, submission.selfiePath]) {
+      if (!path.startsWith(`kyc/${uid}/`))
+        throw new HttpsError('permission-denied', 'Invalid upload.');
+      const [exists] = await storage.bucket().file(path).exists();
+      if (!exists && !isEmulator)
+        throw new HttpsError('failed-precondition', 'Upload your photos again.');
+    }
 
-  const userRef = db.doc(paths.user(uid));
-  const current = (await userRef.get()).get('kycStatus');
-  if (current === 'approved') return { status: 'approved' };
-  if (current === 'pending') throw new HttpsError('already-exists', 'Your check is already in progress.');
+    const userRef = db.doc(paths.user(uid));
+    const current = (await userRef.get()).get('kycStatus');
+    if (current === 'approved') return { status: 'approved' };
+    if (current === 'pending')
+      throw new HttpsError('already-exists', 'Your check is already in progress.');
 
-  await userRef.update({ kycStatus: 'pending' });
-  audit(uid, 'kyc.submitted', { documentType: submission.documentType });
+    await userRef.update({ kycStatus: 'pending' });
+    audit(uid, 'kyc.submitted', { documentType: submission.documentType });
 
-  const provider = getKycProvider();
-  const result = await provider.verify(uid, submission);
-  const now = new Date().toISOString();
+    const provider = getKycProvider();
+    const result = await provider.verify(uid, submission);
+    const now = new Date().toISOString();
 
-  const batch = db.batch();
-  batch.update(userRef, {
-    kycStatus: result.decision,
-    displayName: `${submission.legalFirstName} ${submission.legalLastName}`,
-  });
-  batch.set(db.doc(paths.kyc(uid)), {
-    status: result.decision,
-    provider: provider.name,
-    providerReference: result.providerReference,
-    checks: result.checks,
-    reasons: result.reasons,
-    updatedAt: now,
-  });
-  // Personal data needed for regulatory record-keeping, readable by no client.
-  batch.set(db.doc(`${paths.audit(uid)}/kyc-identity`), {
-    legalFirstName: submission.legalFirstName,
-    legalLastName: submission.legalLastName,
-    dateOfBirth: submission.dateOfBirth,
-    address: submission.address,
-    documentType: submission.documentType,
-    retainUntil: new Date(Date.now() + 5 * 365 * 24 * 3600 * 1000).toISOString(), // MLR 2017: 5 years
-    createdAt: now,
-  });
-  await batch.commit();
-  audit(uid, 'kyc.decided', { decision: result.decision, provider: provider.name });
+    const batch = db.batch();
+    batch.update(userRef, {
+      kycStatus: result.decision,
+      displayName: `${submission.legalFirstName} ${submission.legalLastName}`,
+    });
+    batch.set(db.doc(paths.kyc(uid)), {
+      status: result.decision,
+      provider: provider.name,
+      providerReference: result.providerReference,
+      checks: result.checks,
+      reasons: result.reasons,
+      updatedAt: now,
+    });
+    // Personal data needed for regulatory record-keeping, readable by no client.
+    batch.set(db.doc(`${paths.audit(uid)}/kyc-identity`), {
+      legalFirstName: submission.legalFirstName,
+      legalLastName: submission.legalLastName,
+      dateOfBirth: submission.dateOfBirth,
+      address: submission.address,
+      documentType: submission.documentType,
+      retainUntil: new Date(Date.now() + 5 * 365 * 24 * 3600 * 1000).toISOString(), // MLR 2017: 5 years
+      createdAt: now,
+    });
+    await batch.commit();
+    audit(uid, 'kyc.decided', { decision: result.decision, provider: provider.name });
 
-  return { status: result.decision, reasons: result.reasons };
-});
+    return { status: result.decision, reasons: result.reasons };
+  },
+);

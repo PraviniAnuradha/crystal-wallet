@@ -23,7 +23,9 @@ export function SetPasscodeScreen() {
       <H1>{step === 'bio' ? 'Unlock faster' : 'Secure this phone'}</H1>
       {step === 'create' ? (
         <>
-          <Body>Choose a 6-digit passcode. You will use it to unlock Crystal and approve payments.</Body>
+          <Body>
+            Choose a 6-digit passcode. You will use it to unlock Crystal and approve payments.
+          </Body>
           <PasscodeField
             key="c1"
             label="New passcode"
@@ -74,8 +76,17 @@ export function SetPasscodeScreen() {
       ) : null}
       {step === 'bio' ? (
         <>
-          <Body>Use Face ID or your fingerprint to unlock instead of typing your passcode. Your biometric data never leaves this phone.</Body>
-          <Button title="Turn on biometrics" onPress={async () => { await lock.setBiometricEnabled(user.uid, true, user.email); finish(); }} />
+          <Body>
+            Use Face ID or your fingerprint to unlock instead of typing your passcode. Your
+            biometric data never leaves this phone.
+          </Body>
+          <Button
+            title="Turn on biometrics"
+            onPress={async () => {
+              await lock.setBiometricEnabled(user.uid, true, user.email);
+              finish();
+            }}
+          />
           <Button title="Not now" variant="ghost" onPress={finish} />
         </>
       ) : (
@@ -126,13 +137,21 @@ export function LockScreen() {
           setCode('');
           if (r.kind === 'unlocked') return unlocked();
           void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-          if (r.kind === 'retry') setError(`That passcode is not right. ${r.attemptsLeft} ${r.attemptsLeft === 1 ? 'try' : 'tries'} left.${r.waitMs ? ` Wait ${r.waitMs / 1000} seconds.` : ''}`);
-          if (r.kind === 'wait') setError(`Too many attempts. Try again in ${Math.ceil(r.waitMs / 1000)} seconds.`);
+          if (r.kind === 'retry')
+            setError(
+              `That passcode is not right. ${r.attemptsLeft} ${r.attemptsLeft === 1 ? 'try' : 'tries'} left.${r.waitMs ? ` Wait ${r.waitMs / 1000} seconds.` : ''}`,
+            );
+          if (r.kind === 'wait')
+            setError(`Too many attempts. Try again in ${Math.ceil(r.waitMs / 1000)} seconds.`);
           if (r.kind === 'signed_out') await signOut();
         }}
       />
-      {bio ? <Button title="Use Face ID or fingerprint" variant="secondary" onPress={tryBio} /> : null}
-      <Callout><Body>Forgotten your passcode? Sign in again with your email and password.</Body></Callout>
+      {bio ? (
+        <Button title="Use Face ID or fingerprint" variant="secondary" onPress={tryBio} />
+      ) : null}
+      <Callout>
+        <Body>Forgotten your passcode? Sign in again with your email and password.</Body>
+      </Callout>
       <Button title="Sign in again" variant="ghost" onPress={signOut} />
     </Screen>
   );

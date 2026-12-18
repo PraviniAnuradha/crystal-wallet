@@ -22,7 +22,9 @@ export function SignIn() {
     try {
       await api.auth.signIn(parsed.data.email, parsed.data.password);
     } catch (err) {
-      setErrors([err instanceof WalletError ? err.message : 'Something went wrong. Please try again.']);
+      setErrors([
+        err instanceof WalletError ? err.message : 'Something went wrong. Please try again.',
+      ]);
     } finally {
       setBusy(false);
     }
@@ -32,15 +34,35 @@ export function SignIn() {
     <AuthShell title="Sign in">
       <form onSubmit={submit} noValidate className="stack">
         <ErrorSummary errors={errors} />
-        <Field label="Email address" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
-        <Field label="Password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
-        <Button type="submit" busy={busy}>Sign in</Button>
-        <p><Link to="/forgot-password">Forgotten your password?</Link></p>
-        <p>New to Crystal? <Link to="/sign-up">Create an account</Link></p>
+        <Field
+          label="Email address"
+          type="email"
+          autoComplete="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
+        <Field
+          label="Password"
+          type="password"
+          autoComplete="current-password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
+        <Button type="submit" busy={busy}>
+          Sign in
+        </Button>
+        <p>
+          <Link to="/forgot-password">Forgotten your password?</Link>
+        </p>
+        <p>
+          New to Crystal? <Link to="/sign-up">Create an account</Link>
+        </p>
       </form>
       {api.mode === 'demo' ? (
         <div className="callout">
-          <p><strong>Trying the demo?</strong> Use a ready-made account with six months of history.</p>
+          <p>
+            <strong>Trying the demo?</strong> Use a ready-made account with six months of history.
+          </p>
           <Button
             type="button"
             variant="secondary"

@@ -55,7 +55,13 @@ export function extractFeatures(
   const amountZ = spend.length >= 5 ? (amount - median(spend)) / spread : 0;
   const now = new Date(tx.createdAt).getTime();
   const velocity10m =
-    1 + history.filter((h) => h.amountPence < 0 && now - new Date(h.createdAt).getTime() <= 600_000 && now >= new Date(h.createdAt).getTime()).length;
+    1 +
+    history.filter(
+      (h) =>
+        h.amountPence < 0 &&
+        now - new Date(h.createdAt).getTime() <= 600_000 &&
+        now >= new Date(h.createdAt).getTime(),
+    ).length;
   const merchant = tx.merchantName.trim().toLowerCase();
 
   return {
@@ -96,5 +102,10 @@ export function scoreRisk(f: FraudFeatures): RiskAssessment {
 
   const score = Number(sigmoid(logit).toFixed(3));
   const level: RiskLevel = score >= 0.7 ? 'high' : score >= 0.35 ? 'medium' : 'low';
-  return { score, level, reasons: level === 'low' ? [] : reasons, modelVersion: FRAUD_MODEL_VERSION };
+  return {
+    score,
+    level,
+    reasons: level === 'low' ? [] : reasons,
+    modelVersion: FRAUD_MODEL_VERSION,
+  };
 }

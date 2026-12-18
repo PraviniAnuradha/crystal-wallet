@@ -55,7 +55,8 @@ export function decodeQr(raw: string, nowSeconds = Math.floor(Date.now() / 1000)
   if (parts[0] !== 'CW1' || parts.length !== 7) return { ok: false, reason: 'not_crystal' };
   const [, type, payeeId = '', amount = '', reference = '', expiry = '', crc] = parts;
   if (crc16(parts.slice(0, 6).join('|')) !== crc) return { ok: false, reason: 'damaged' };
-  if ((type !== 'M' && type !== 'P') || !SAFE.test(payeeId)) return { ok: false, reason: 'invalid' };
+  if ((type !== 'M' && type !== 'P') || !SAFE.test(payeeId))
+    return { ok: false, reason: 'invalid' };
   const amountPence = amount === '' ? null : Number(amount);
   if (amountPence !== null && (!Number.isSafeInteger(amountPence) || amountPence <= 0)) {
     return { ok: false, reason: 'invalid' };
@@ -65,6 +66,12 @@ export function decodeQr(raw: string, nowSeconds = Math.floor(Date.now() / 1000)
   if (expiresAt < nowSeconds) return { ok: false, reason: 'expired' };
   return {
     ok: true,
-    payload: { type: type === 'M' ? 'merchant' : 'person', payeeId, amountPence, reference, expiresAt },
+    payload: {
+      type: type === 'M' ? 'merchant' : 'person',
+      payeeId,
+      amountPence,
+      reference,
+      expiresAt,
+    },
   };
 }

@@ -6,15 +6,26 @@ import { z } from 'zod';
  */
 export const PASSWORD_MIN = 12;
 
-const BLOCKED = ['password', 'qwerty', 'letmein', 'welcome', 'crystal', 'wallet', 'iloveyou', '123456'];
+const BLOCKED = [
+  'password',
+  'qwerty',
+  'letmein',
+  'welcome',
+  'crystal',
+  'wallet',
+  'iloveyou',
+  '123456',
+];
 
 export function passwordProblem(password: string, email = ''): string | null {
-  if (password.length < PASSWORD_MIN) return `Use at least ${PASSWORD_MIN} characters. Three random words work well.`;
+  if (password.length < PASSWORD_MIN)
+    return `Use at least ${PASSWORD_MIN} characters. Three random words work well.`;
   if (password.length > 128) return 'Use 128 characters or fewer.';
   const lower = password.toLowerCase();
   if (BLOCKED.some((w) => lower.includes(w))) return 'Avoid common words such as "password".';
   const local = email.split('@')[0]?.toLowerCase();
-  if (local && local.length >= 4 && lower.includes(local)) return 'Do not include your email address.';
+  if (local && local.length >= 4 && lower.includes(local))
+    return 'Do not include your email address.';
   return null;
 }
 
@@ -23,7 +34,9 @@ export const signUpSchema = z
     displayName: z.string().trim().min(1, 'Enter your name').max(60),
     email: z.string().trim().toLowerCase().email('Enter an email address like name@example.co.uk'),
     password: z.string(),
-    acceptTerms: z.literal(true, { errorMap: () => ({ message: 'You must accept the terms to continue' }) }),
+    acceptTerms: z.literal(true, {
+      errorMap: () => ({ message: 'You must accept the terms to continue' }),
+    }),
     marketingConsent: z.boolean().default(false),
   })
   .superRefine((v, ctx) => {

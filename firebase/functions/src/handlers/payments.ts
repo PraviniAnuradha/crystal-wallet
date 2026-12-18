@@ -63,7 +63,8 @@ export const payByQr = onCall(callOpts, async (request) => {
       ? await db.doc(paths.merchant(qr.payeeId)).get()
       : await db.doc(paths.user(qr.payeeId)).get();
   if (!payee.exists) throw new HttpsError('not-found', 'We could not find who you are paying.');
-  if (qr.type === 'person' && qr.payeeId === uid) throw new HttpsError('invalid-argument', 'You cannot pay yourself.');
+  if (qr.type === 'person' && qr.payeeId === uid)
+    throw new HttpsError('invalid-argument', 'You cannot pay yourself.');
   const payeeName = (payee.get('name') ?? payee.get('displayName') ?? 'Crystal user') as string;
 
   const [offersSnap, historySnap] = await Promise.all([
@@ -82,15 +83,24 @@ export const payByQr = onCall(callOpts, async (request) => {
 
     const wallet = walletSnap.data() as Wallet | undefined;
     if (!wallet) throw new HttpsError('failed-precondition', 'Wallet not found.');
-    if (wallet.frozen) throw new HttpsError('failed-precondition', 'Your wallet is frozen. Contact support.');
+    if (wallet.frozen)
+      throw new HttpsError('failed-precondition', 'Your wallet is frozen. Contact support.');
     if (wallet.balancePence < amountPence) {
-      throw new HttpsError('failed-precondition', 'You do not have enough money for this payment.', {
-        reason: 'insufficient_funds',
-      });
+      throw new HttpsError(
+        'failed-precondition',
+        'You do not have enough money for this payment.',
+        {
+          reason: 'insufficient_funds',
+        },
+      );
     }
 
     const createdAt = new Date().toISOString();
-    const risk = assessRisk({ amountPence: -amountPence, merchantName: payeeName, createdAt }, history, wallet.balancePence);
+    const risk = assessRisk(
+      { amountPence: -amountPence, merchantName: payeeName, createdAt },
+      history,
+      wallet.balancePence,
+    );
 
     if (risk.level === 'high' && !input.acknowledgeRisk) {
       // Not an error: the app shows the reasons and lets the customer confirm or cancel.
@@ -121,7 +131,11 @@ export const payByQr = onCall(callOpts, async (request) => {
       updatedAt: createdAt,
     });
     if (risk.level !== 'low') {
-      t.create(db.collection(paths.riskEvents(uid)).doc(), { transactionId: txRef.id, ...risk, createdAt });
+      t.create(db.collection(paths.riskEvents(uid)).doc(), {
+        transactionId: txRef.id,
+        ...risk,
+        createdAt,
+      });
     }
 
     const response = {
@@ -145,19 +159,30 @@ export const createPaymentRequest = onCall(callOpts, async (request) => {
   const { amountPence, reference } = parse(
     z.object({
       amountPence: z.number().int().positive().max(MAX_SINGLE_PAYMENT_PENCE).nullable(),
-      reference: z.string().trim().max(18).regex(/^[A-Za-z0-9 _-]*$/).default(''),
+      reference: z
+        .string()
+        .trim()
+        .max(18)
+        .regex(/^[A-Za-z0-9 _-]*$/)
+        .default(''),
     }),
     request.data,
   );
   const expiresAt = Math.floor(Date.now() / 1000) + 15 * 60;
-  return { qr: encodeQr({ type: 'person', payeeId: uid, amountPence, reference, expiresAt }), expiresAt };
+  return {
+    qr: encodeQr({ type: 'person', payeeId: uid, amountPence, reference, expiresAt }),
+    expiresAt,
+  };
 });
 
 /** Simulated card top-up (a real build would use a PSP such as Stripe or Checkout.com). */
 export const topUp = onCall(callOpts, async (request) => {
   const { uid } = requireUser(request);
   const { amountPence, idempotencyKey } = parse(
-    z.object({ amountPence: z.number().int().min(500).max(50_000), idempotencyKey: z.string().uuid() }),
+    z.object({
+      amountPence: z.number().int().min(500).max(50_000),
+      idempotencyKey: z.string().uuid(),
+    }),
     request.data,
   );
   await requireKycApproved(uid);

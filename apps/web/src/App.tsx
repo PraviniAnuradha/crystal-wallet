@@ -26,7 +26,11 @@ function Gate() {
   const location = useLocation();
 
   if (!authReady || (user && (lockPhase === 'checking' || snapshot.status === 'loading'))) {
-    return <div className="splash" role="status" aria-live="polite">Loading Crystal Wallet…</div>;
+    return (
+      <div className="splash" role="status" aria-live="polite">
+        Loading Crystal Wallet…
+      </div>
+    );
   }
   if (!user) return <Navigate to="/sign-in" replace state={{ from: location.pathname }} />;
   if (!user.emailVerified) return <VerifyEmail />;

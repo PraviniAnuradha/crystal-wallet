@@ -34,7 +34,9 @@ describe('validateAllocation', () => {
   });
 
   it('rejects a split that does not add up and reports the difference', () => {
-    const result = validateAllocation(tx(), [{ id: 'a', label: '', category: 'groceries', amountPence: 8000 }]);
+    const result = validateAllocation(tx(), [
+      { id: 'a', label: '', category: 'groceries', amountPence: 8000 },
+    ]);
     expect(result).toEqual({
       ok: false,
       error: expect.objectContaining({ code: 'total_mismatch', differencePence: 430 }),
@@ -49,13 +51,17 @@ describe('validateAllocation', () => {
   });
 
   it('rejects moving spend into income', () => {
-    const result = validateAllocation(tx(), [{ id: 'a', label: '', category: 'income', amountPence: 8430 }]);
+    const result = validateAllocation(tx(), [
+      { id: 'a', label: '', category: 'income', amountPence: 8430 },
+    ]);
     expect(result).toMatchObject({ ok: false, error: { code: 'invalid_category' } });
   });
 
   it('rejects zero, negative and fractional pence', () => {
     for (const amountPence of [0, -100, 10.5]) {
-      const result = validateAllocation(tx(), [{ id: 'a', label: '', category: 'groceries', amountPence }]);
+      const result = validateAllocation(tx(), [
+        { id: 'a', label: '', category: 'groceries', amountPence },
+      ]);
       expect(result.ok).toBe(false);
     }
   });
@@ -67,7 +73,12 @@ describe('validateAllocation', () => {
         { id: 'a', label: '', category: 'health', amountPence: 100 },
       ]).ok,
     ).toBe(false);
-    const many = Array.from({ length: 21 }, (_, i) => ({ id: `l${i}`, label: '', category: 'groceries' as const, amountPence: 1 }));
+    const many = Array.from({ length: 21 }, (_, i) => ({
+      id: `l${i}`,
+      label: '',
+      category: 'groceries' as const,
+      amountPence: 1,
+    }));
     expect(validateAllocation(tx({ amountPence: -21 }), many).ok).toBe(false);
   });
 });
@@ -100,13 +111,19 @@ describe('toSpendLines', () => {
   it('falls back to the original category if an allocation is corrupt', () => {
     const lines = toSpendLines(
       [tx()],
-      new Map([['t1', { items: [{ id: 'a', label: '', category: 'clothing' as const, amountPence: 1 }] }]]),
+      new Map([
+        ['t1', { items: [{ id: 'a', label: '', category: 'clothing' as const, amountPence: 1 }] }],
+      ]),
     );
-    expect(lines).toEqual([expect.objectContaining({ category: 'groceries', amountPence: 8430, isSplit: false })]);
+    expect(lines).toEqual([
+      expect.objectContaining({ category: 'groceries', amountPence: 8430, isSplit: false }),
+    ]);
   });
 
   it('ignores income and transfers', () => {
-    expect(toSpendLines([tx({ amountPence: 1000 }), tx({ id: 't2', category: 'transfers' })], new Map())).toEqual([]);
+    expect(
+      toSpendLines([tx({ amountPence: 1000 }), tx({ id: 't2', category: 'transfers' })], new Map()),
+    ).toEqual([]);
   });
 });
 

@@ -10,8 +10,23 @@ function Brand() {
   const t = useTheme();
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-      <View style={{ width: 32, height: 32, borderRadius: 9, backgroundColor: '#0E1A2B', alignItems: 'center', justifyContent: 'center' }}>
-        <Text style={{ color: '#7FB2FF', fontSize: 18 }} accessibilityElementsHidden importantForAccessibility="no">◆</Text>
+      <View
+        style={{
+          width: 32,
+          height: 32,
+          borderRadius: 9,
+          backgroundColor: '#0E1A2B',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        <Text
+          style={{ color: '#7FB2FF', fontSize: 18 }}
+          accessibilityElementsHidden
+          importantForAccessibility="no"
+        >
+          ◆
+        </Text>
       </View>
       <Text style={{ fontSize: 19, fontWeight: '700', color: t.ink }}>Crystal Wallet</Text>
     </View>
@@ -44,14 +59,40 @@ export function SignInScreen({ onCreate }: { onCreate: () => void }) {
       <Brand />
       <H1>Sign in</H1>
       <ErrorBox message={error} />
-      <Field label="Email address" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" autoComplete="email" textContentType="username" />
-      <Field label="Password" value={password} onChangeText={setPassword} secureTextEntry autoComplete="current-password" textContentType="password" onSubmitEditing={submit} />
+      <Field
+        label="Email address"
+        value={email}
+        onChangeText={setEmail}
+        autoCapitalize="none"
+        keyboardType="email-address"
+        autoComplete="email"
+        textContentType="username"
+      />
+      <Field
+        label="Password"
+        value={password}
+        onChangeText={setPassword}
+        secureTextEntry
+        autoComplete="current-password"
+        textContentType="password"
+        onSubmitEditing={submit}
+      />
       <Button title="Sign in" onPress={submit} busy={busy} />
       <Button title="Create an account" variant="ghost" onPress={onCreate} />
       {api.mode === 'demo' ? (
         <Callout>
-          <Body><Text style={{ fontWeight: '700' }}>Trying the demo?</Text> Use a ready-made account with six months of history.</Body>
-          <Button title="Fill in demo details" variant="secondary" onPress={() => { setEmail(DEMO_EMAIL); setPassword(DEMO_PASSWORD); }} />
+          <Body>
+            <Text style={{ fontWeight: '700' }}>Trying the demo?</Text> Use a ready-made account
+            with six months of history.
+          </Body>
+          <Button
+            title="Fill in demo details"
+            variant="secondary"
+            onPress={() => {
+              setEmail(DEMO_EMAIL);
+              setPassword(DEMO_PASSWORD);
+            }}
+          />
         </Callout>
       ) : null}
     </Screen>
@@ -61,7 +102,13 @@ export function SignInScreen({ onCreate }: { onCreate: () => void }) {
 export function SignUpScreen({ onBack }: { onBack: () => void }) {
   const { api } = useWallet();
   const t = useTheme();
-  const [form, setForm] = useState({ displayName: '', email: '', password: '', acceptTerms: false, marketingConsent: false });
+  const [form, setForm] = useState({
+    displayName: '',
+    email: '',
+    password: '',
+    acceptTerms: false,
+    marketingConsent: false,
+  });
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -81,7 +128,12 @@ export function SignUpScreen({ onBack }: { onBack: () => void }) {
 
   const toggle = (label: string, value: boolean, onChange: (v: boolean) => void) => (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-      <Switch value={value} onValueChange={onChange} accessibilityLabel={label} trackColor={{ true: t.accent }} />
+      <Switch
+        value={value}
+        onValueChange={onChange}
+        accessibilityLabel={label}
+        trackColor={{ true: t.accent }}
+      />
       <Body style={{ flex: 1 }}>{label}</Body>
     </View>
   );
@@ -91,11 +143,35 @@ export function SignUpScreen({ onBack }: { onBack: () => void }) {
       <Brand />
       <H1>Create your account</H1>
       <ErrorBox message={error} />
-      <Field label="Your name" value={form.displayName} onChangeText={(v) => setForm({ ...form, displayName: v })} autoComplete="name" />
-      <Field label="Email address" value={form.email} onChangeText={(v) => setForm({ ...form, email: v })} autoCapitalize="none" keyboardType="email-address" autoComplete="email" />
-      <Field label="Create a password" hint="At least 12 characters. Three random words work well." value={form.password} onChangeText={(v) => setForm({ ...form, password: v })} secureTextEntry autoComplete="new-password" textContentType="newPassword" />
-      {toggle('I agree to the terms and the privacy notice', form.acceptTerms, (v) => setForm({ ...form, acceptTerms: v }))}
-      {toggle('Send me offers by email (optional)', form.marketingConsent, (v) => setForm({ ...form, marketingConsent: v }))}
+      <Field
+        label="Your name"
+        value={form.displayName}
+        onChangeText={(v) => setForm({ ...form, displayName: v })}
+        autoComplete="name"
+      />
+      <Field
+        label="Email address"
+        value={form.email}
+        onChangeText={(v) => setForm({ ...form, email: v })}
+        autoCapitalize="none"
+        keyboardType="email-address"
+        autoComplete="email"
+      />
+      <Field
+        label="Create a password"
+        hint="At least 12 characters. Three random words work well."
+        value={form.password}
+        onChangeText={(v) => setForm({ ...form, password: v })}
+        secureTextEntry
+        autoComplete="new-password"
+        textContentType="newPassword"
+      />
+      {toggle('I agree to the terms and the privacy notice', form.acceptTerms, (v) =>
+        setForm({ ...form, acceptTerms: v }),
+      )}
+      {toggle('Send me offers by email (optional)', form.marketingConsent, (v) =>
+        setForm({ ...form, marketingConsent: v }),
+      )}
       <Button title="Create account" onPress={submit} busy={busy} />
       <Button title="I already have an account" variant="ghost" onPress={onBack} />
     </Screen>
@@ -109,12 +185,31 @@ export function VerifyEmailScreen() {
     <Screen>
       <Brand />
       <H1>Check your email</H1>
-      <Body>We have sent a link to {user?.email}. Open it to confirm your email address, then come back here.</Body>
-      {note ? <Callout tone="warn"><Body>{note}</Body></Callout> : null}
-      <Button title="I have confirmed my email" onPress={async () => { const u = await api.auth.reload(); if (!u?.emailVerified) setNote('We have not seen you click the link yet.'); }} />
-      <Button title="Send the link again" variant="secondary" onPress={() => api.auth.resendVerification()} />
+      <Body>
+        We have sent a link to {user?.email}. Open it to confirm your email address, then come back
+        here.
+      </Body>
+      {note ? (
+        <Callout tone="warn">
+          <Body>{note}</Body>
+        </Callout>
+      ) : null}
+      <Button
+        title="I have confirmed my email"
+        onPress={async () => {
+          const u = await api.auth.reload();
+          if (!u?.emailVerified) setNote('We have not seen you click the link yet.');
+        }}
+      />
+      <Button
+        title="Send the link again"
+        variant="secondary"
+        onPress={() => api.auth.resendVerification()}
+      />
       <Button title="Use a different account" variant="ghost" onPress={signOut} />
-      {api.mode === 'demo' ? <Body muted>Demo mode: no email is sent. Tap “I have confirmed my email”.</Body> : null}
+      {api.mode === 'demo' ? (
+        <Body muted>Demo mode: no email is sent. Tap “I have confirmed my email”.</Body>
+      ) : null}
     </Screen>
   );
 }

@@ -3,14 +3,20 @@ import { useState } from 'react';
 import { Button, Card, Icon, PageTitle } from '../../components/ui';
 import { useWallet } from '../../state/WalletProvider';
 
-const dateFmt = new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' });
+const dateFmt = new Intl.DateTimeFormat('en-GB', {
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+});
 
 export function Cashback() {
   const { snapshot, api, toast } = useWallet();
   const [busy, setBusy] = useState(false);
   const cashback = snapshot.wallet?.cashbackPence ?? 0;
   const monthKey = new Date().toISOString().slice(0, 7);
-  const earned = snapshot.transactions.filter((t) => t.cashbackPence > 0 && t.createdAt.startsWith(monthKey));
+  const earned = snapshot.transactions.filter(
+    (t) => t.cashbackPence > 0 && t.createdAt.startsWith(monthKey),
+  );
 
   return (
     <>
@@ -37,12 +43,22 @@ export function Cashback() {
         <Card label="Earned this month">
           <div className="row-between">
             <h2>Earned this month</h2>
-            <strong className="num">{formatGBP(earned.reduce((a, t) => a + t.cashbackPence, 0))}</strong>
+            <strong className="num">
+              {formatGBP(earned.reduce((a, t) => a + t.cashbackPence, 0))}
+            </strong>
           </div>
           <ul className="simple-list">
             {earned.slice(0, 8).map((t) => (
               <li key={t.id} className="row-between">
-                <span>{t.merchantName} <span className="muted small">{new Date(t.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</span></span>
+                <span>
+                  {t.merchantName}{' '}
+                  <span className="muted small">
+                    {new Date(t.createdAt).toLocaleDateString('en-GB', {
+                      day: 'numeric',
+                      month: 'short',
+                    })}
+                  </span>
+                </span>
                 <span className="num amount-in">+{formatGBP(t.cashbackPence)}</span>
               </li>
             ))}
@@ -67,7 +83,13 @@ export function Cashback() {
               aria-pressed={o.active}
               onClick={() => api.setOfferActive(o.id, !o.active)}
             >
-              {o.active ? <><Icon name="check" size={18} /> Activated</> : 'Activate'}
+              {o.active ? (
+                <>
+                  <Icon name="check" size={18} /> Activated
+                </>
+              ) : (
+                'Activate'
+              )}
             </button>
           </Card>
         ))}

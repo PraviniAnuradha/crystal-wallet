@@ -1,7 +1,10 @@
 import { formatGBP, type MonthlySpend } from '@crystal/core';
 
 const monthName = (key: string, style: 'short' | 'long' = 'short') =>
-  new Intl.DateTimeFormat('en-GB', { month: style, ...(style === 'long' ? { year: 'numeric' } : {}) }).format(new Date(`${key}-01T00:00:00Z`));
+  new Intl.DateTimeFormat('en-GB', {
+    month: style,
+    ...(style === 'long' ? { year: 'numeric' } : {}),
+  }).format(new Date(`${key}-01T00:00:00Z`));
 
 /**
  * Accessible bar chart: each bar is a real button (keyboard and screen reader
@@ -18,7 +21,11 @@ export function SpendChart({
 }) {
   const max = Math.max(1, ...months.map((m) => m.totalPence));
   return (
-    <div className="chart" role="group" aria-label="Monthly spending, select a month for its breakdown">
+    <div
+      className="chart"
+      role="group"
+      aria-label="Monthly spending, select a month for its breakdown"
+    >
       {months.map((m) => {
         const on = m.month === selected;
         return (
@@ -30,8 +37,13 @@ export function SpendChart({
             aria-label={`${monthName(m.month, 'long')}: ${formatGBP(m.totalPence)} spent`}
             onClick={() => onSelect(m.month)}
           >
-            <span className="bar-value">£{Math.round(m.totalPence / 100).toLocaleString('en-GB')}</span>
-            <span className="bar-fill" style={{ height: `${Math.max(4, (m.totalPence / max) * 100)}%` }} />
+            <span className="bar-value">
+              £{Math.round(m.totalPence / 100).toLocaleString('en-GB')}
+            </span>
+            <span
+              className="bar-fill"
+              style={{ height: `${Math.max(4, (m.totalPence / max) * 100)}%` }}
+            />
             <span className="bar-label">{monthName(m.month)}</span>
           </button>
         );

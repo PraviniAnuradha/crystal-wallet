@@ -33,7 +33,9 @@ describe('Crystal Wallet web', () => {
     await user.type(await screen.findByLabelText('Email address'), DEMO_EMAIL);
     await user.type(screen.getByLabelText('Password'), 'nope');
     await user.click(screen.getByRole('button', { name: 'Sign in' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent('The email or password is not right');
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'The email or password is not right',
+    );
   });
 
   it('rejects a weak passcode, then signs in to the dashboard', async () => {
@@ -68,7 +70,9 @@ describe('Crystal Wallet web', () => {
     api.subscribe((s) => (tx = s.transactions.find((t) => t.amountPence === -8430)!))();
 
     await user.click(screen.getByRole('link', { name: /Transactions/ }));
-    await user.click((await screen.findAllByRole('link', { name: /Meadow Superstore.*84\.30/ }))[0]!);
+    await user.click(
+      (await screen.findAllByRole('link', { name: /Meadow Superstore.*84\.30/ }))[0]!,
+    );
     await user.click(await screen.findByRole('button', { name: /Split by item/ }));
 
     const amount = screen.getByLabelText('Amount (£)');

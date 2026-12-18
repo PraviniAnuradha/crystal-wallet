@@ -1,4 +1,9 @@
-import { DemoWalletApi, type BiometricAuthenticator, type SecureStorage, type WalletApi } from '@crystal/client';
+import {
+  DemoWalletApi,
+  type BiometricAuthenticator,
+  type SecureStorage,
+  type WalletApi,
+} from '@crystal/client';
 import * as LocalAuthentication from 'expo-local-authentication';
 import * as SecureStore from 'expo-secure-store';
 
@@ -6,7 +11,9 @@ import * as SecureStore from 'expo-secure-store';
  * iOS Keychain / Android Keystore. WHEN_UNLOCKED_THIS_DEVICE_ONLY means the data is
  * never included in backups or restored to another phone.
  */
-const options: SecureStore.SecureStoreOptions = { keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY };
+const options: SecureStore.SecureStoreOptions = {
+  keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
+};
 const safeKey = (k: string) => k.replace(/[^\w.-]/g, '_'); // SecureStore allows [A-Za-z0-9._-]
 
 export const secureStorage: SecureStorage = {
@@ -18,11 +25,17 @@ export const secureStorage: SecureStorage = {
 export const nativeBiometrics: BiometricAuthenticator = {
   label: 'Face ID or fingerprint',
   async isAvailable() {
-    return (await LocalAuthentication.hasHardwareAsync()) && (await LocalAuthentication.isEnrolledAsync());
+    return (
+      (await LocalAuthentication.hasHardwareAsync()) &&
+      (await LocalAuthentication.isEnrolledAsync())
+    );
   },
   async enrol() {
     // The OS owns enrolment; confirm the person can pass a check before turning it on.
-    const r = await LocalAuthentication.authenticateAsync({ promptMessage: 'Turn on biometric unlock', disableDeviceFallback: true });
+    const r = await LocalAuthentication.authenticateAsync({
+      promptMessage: 'Turn on biometric unlock',
+      disableDeviceFallback: true,
+    });
     return r.success;
   },
   async authenticate(reason) {
@@ -39,12 +52,13 @@ export const nativeBiometrics: BiometricAuthenticator = {
 export async function createWalletApi(): Promise<WalletApi> {
   if (process.env.EXPO_PUBLIC_BACKEND !== 'firebase') return new DemoWalletApi();
 
-  const [{ initializeApp }, authMod, { default: AsyncStorage }, { FirebaseWalletApi }] = await Promise.all([
-    import('firebase/app'),
-    import('firebase/auth'),
-    import('@react-native-async-storage/async-storage'),
-    import('@crystal/client/firebase'),
-  ]);
+  const [{ initializeApp }, authMod, { default: AsyncStorage }, { FirebaseWalletApi }] =
+    await Promise.all([
+      import('firebase/app'),
+      import('firebase/auth'),
+      import('@react-native-async-storage/async-storage'),
+      import('@crystal/client/firebase'),
+    ]);
   const app = initializeApp({
     apiKey: process.env.EXPO_PUBLIC_FIREBASE_API_KEY,
     authDomain: process.env.EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN,
@@ -57,7 +71,9 @@ export async function createWalletApi(): Promise<WalletApi> {
   const { getReactNativePersistence } = authMod as unknown as {
     getReactNativePersistence: (s: typeof AsyncStorage) => import('firebase/auth').Persistence;
   };
-  const auth = authMod.initializeAuth(app, { persistence: getReactNativePersistence(AsyncStorage) });
+  const auth = authMod.initializeAuth(app, {
+    persistence: getReactNativePersistence(AsyncStorage),
+  });
   return new FirebaseWalletApi(app, {
     auth,
     useEmulators: process.env.EXPO_PUBLIC_USE_EMULATORS === 'true',

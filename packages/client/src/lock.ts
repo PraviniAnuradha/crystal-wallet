@@ -1,4 +1,11 @@
-import { checkPasscodeStrength, LOCK_POLICY, recordAttempt, shouldAutoLock, timingSafeEqual, type LockState } from '@crystal/core';
+import {
+  checkPasscodeStrength,
+  LOCK_POLICY,
+  recordAttempt,
+  shouldAutoLock,
+  timingSafeEqual,
+  type LockState,
+} from '@crystal/core';
 import { pbkdf2Async } from '@noble/hashes/pbkdf2.js';
 import { sha256 } from '@noble/hashes/sha2.js';
 import { bytesToHex, hexToBytes } from '@noble/hashes/utils.js';
@@ -69,10 +76,15 @@ export class AppLockService {
     const now = this.now();
     if (state.retryAfter > now) return { kind: 'wait', waitMs: state.retryAfter - now };
 
-    const [salt, stored, iter] = await Promise.all(['salt', 'hash', 'iter'].map((k) => this.storage.get(KEY(uid, k))));
+    const [salt, stored, iter] = await Promise.all(
+      ['salt', 'hash', 'iter'].map((k) => this.storage.get(KEY(uid, k))),
+    );
     if (!salt || !stored) return { kind: 'signed_out' };
     const rounds = Number(iter) || DEFAULT_ITERATIONS;
-    const correct = timingSafeEqual(await this.derive(passcode, hexToBytes(salt), uid, rounds), stored);
+    const correct = timingSafeEqual(
+      await this.derive(passcode, hexToBytes(salt), uid, rounds),
+      stored,
+    );
 
     const outcome = recordAttempt(state, correct, now);
     switch (outcome.kind) {
@@ -132,10 +144,17 @@ export class AppLockService {
   }
 
   async clear(uid: string): Promise<void> {
-    await Promise.all(['salt', 'hash', 'iter', 'bio', 'state'].map((k) => this.storage.delete(KEY(uid, k))));
+    await Promise.all(
+      ['salt', 'hash', 'iter', 'bio', 'state'].map((k) => this.storage.delete(KEY(uid, k))),
+    );
   }
 
-  private async derive(passcode: string, salt: Uint8Array, uid: string, rounds: number): Promise<string> {
+  private async derive(
+    passcode: string,
+    salt: Uint8Array,
+    uid: string,
+    rounds: number,
+  ): Promise<string> {
     // The uid is mixed in so the same passcode gives different hashes for different users.
     const pepper = sha256(new TextEncoder().encode(`crystal:${uid}`));
     const material = new Uint8Array([...salt, ...pepper]);

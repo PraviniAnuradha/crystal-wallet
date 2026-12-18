@@ -15,7 +15,9 @@ export function AppLayout() {
   const { lockNow, api } = useWallet();
   return (
     <div className="shell">
-      <a className="skip-link" href="#main">Skip to main content</a>
+      <a className="skip-link" href="#main">
+        Skip to main content
+      </a>
       <nav className="sidebar" aria-label="Main">
         <div className="sidebar-head">
           <Logo />
@@ -24,7 +26,11 @@ export function AppLayout() {
         <ul className="nav-list">
           {NAV.map((n) => (
             <li key={n.to}>
-              <NavLink to={n.to} end={n.end} className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
+              <NavLink
+                to={n.to}
+                end={n.end}
+                className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
+              >
                 <Icon name={n.icon} />
                 <span>{n.label}</span>
               </NavLink>

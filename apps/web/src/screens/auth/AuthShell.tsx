@@ -2,7 +2,15 @@ import type { ReactNode } from 'react';
 import { Logo } from '../../components/ui';
 import { useWallet } from '../../state/WalletProvider';
 
-export function AuthShell({ title, children, aside }: { title: string; children: ReactNode; aside?: ReactNode }) {
+export function AuthShell({
+  title,
+  children,
+  aside,
+}: {
+  title: string;
+  children: ReactNode;
+  aside?: ReactNode;
+}) {
   const { api } = useWallet();
   return (
     <div className="auth">

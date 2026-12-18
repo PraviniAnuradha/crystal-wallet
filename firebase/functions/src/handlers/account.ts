@@ -36,9 +36,14 @@ export const onAccountCreated = functionsV1
 
     // Starter cashback offers (inactive until the customer opts in).
     for (const offer of buildDemoDataset().offers) {
-      batch.create(db.collection(paths.offers(user.uid)).doc(offer.id), { ...offer, active: false });
+      batch.create(db.collection(paths.offers(user.uid)).doc(offer.id), {
+        ...offer,
+        active: false,
+      });
     }
 
     await batch.commit();
-    audit(user.uid, 'account.created', { provider: user.providerData[0]?.providerId ?? 'password' });
+    audit(user.uid, 'account.created', {
+      provider: user.providerData[0]?.providerId ?? 'password',
+    });
   });

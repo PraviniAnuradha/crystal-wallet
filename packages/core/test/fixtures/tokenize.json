@@ -1,8 +1,17 @@
 [
-  { "input": "WELLSPRING PHARMACY LTD 0423", "tokens": ["wellspring", "pharmacy", "wellspring_pharmacy"] },
+  {
+    "input": "WELLSPRING PHARMACY LTD 0423",
+    "tokens": ["wellspring", "pharmacy", "wellspring_pharmacy"]
+  },
   { "input": "Bramble & Co. Coffee", "tokens": ["bramble", "coffee", "bramble_coffee"] },
-  { "input": "THE COPPER KETTLE, ABERDEEN", "tokens": ["copper", "kettle", "aberdeen", "copper_kettle", "kettle_aberdeen"] },
-  { "input": "Northline Rail - Advance 12/12", "tokens": ["northline", "rail", "advance", "northline_rail", "rail_advance"] },
+  {
+    "input": "THE COPPER KETTLE, ABERDEEN",
+    "tokens": ["copper", "kettle", "aberdeen", "copper_kettle", "kettle_aberdeen"]
+  },
+  {
+    "input": "Northline Rail - Advance 12/12",
+    "tokens": ["northline", "rail", "advance", "northline_rail", "rail_advance"]
+  },
   { "input": "a 1 b2 c", "tokens": ["b2"] },
   { "input": "", "tokens": [] }
 ]

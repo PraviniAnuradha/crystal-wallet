@@ -33,11 +33,23 @@ beforeEach(async () => {
   await env.clearFirestore();
   await env.withSecurityRulesDisabled(async (ctx) => {
     const db = ctx.firestore();
-    await setDoc(doc(db, 'users/alice'), { uid: 'alice', displayName: 'Alice', marketingConsent: false, kycStatus: 'approved' });
+    await setDoc(doc(db, 'users/alice'), {
+      uid: 'alice',
+      displayName: 'Alice',
+      marketingConsent: false,
+      kycStatus: 'approved',
+    });
     await setDoc(doc(db, 'wallets/alice'), { balancePence: 10_000, cashbackPence: 0 });
-    await setDoc(doc(db, 'users/alice/transactions/t1'), { amountPence: -8430, category: 'groceries' });
+    await setDoc(doc(db, 'users/alice/transactions/t1'), {
+      amountPence: -8430,
+      category: 'groceries',
+    });
     await setDoc(doc(db, 'users/alice/allocations/t1'), { items: [], version: 1 });
-    await setDoc(doc(db, 'users/alice/offers/o1'), { merchantName: 'Meadow', ratePercent: 2, active: false });
+    await setDoc(doc(db, 'users/alice/offers/o1'), {
+      merchantName: 'Meadow',
+      ratePercent: 2,
+      active: false,
+    });
   });
 });
 
@@ -52,14 +64,18 @@ describe('money is server-only', () => {
   });
 
   it('keeps transactions immutable, even for their owner', async () => {
-    await assertFails(updateDoc(doc(alice(), 'users/alice/transactions/t1'), { category: 'health' }));
+    await assertFails(
+      updateDoc(doc(alice(), 'users/alice/transactions/t1'), { category: 'health' }),
+    );
     await assertFails(deleteDoc(doc(alice(), 'users/alice/transactions/t1')));
     await assertFails(setDoc(doc(alice(), 'users/alice/transactions/t2'), { amountPence: 100 }));
   });
 
   it('only allows bill splits through the validated Cloud Function', async () => {
     await assertSucceeds(getDoc(doc(alice(), 'users/alice/allocations/t1')));
-    await assertFails(setDoc(doc(alice(), 'users/alice/allocations/t1'), { items: [], version: 2 }));
+    await assertFails(
+      setDoc(doc(alice(), 'users/alice/allocations/t1'), { items: [], version: 2 }),
+    );
   });
 });
 
@@ -78,7 +94,9 @@ describe('isolation between customers', () => {
 
 describe('client-editable fields are allow-listed', () => {
   it('allows editing display name and marketing consent only', async () => {
-    await assertSucceeds(updateDoc(doc(alice(), 'users/alice'), { displayName: 'Ali', marketingConsent: true }));
+    await assertSucceeds(
+      updateDoc(doc(alice(), 'users/alice'), { displayName: 'Ali', marketingConsent: true }),
+    );
     await assertFails(updateDoc(doc(alice(), 'users/alice'), { kycStatus: 'approved' }));
   });
 
@@ -89,10 +107,22 @@ describe('client-editable fields are allow-listed', () => {
 
   it('validates budgets', async () => {
     const ref = doc(alice(), 'users/alice/budgets/groceries');
-    await assertSucceeds(setDoc(ref, { category: 'groceries', limitPence: 30_000, updatedAt: serverTimestamp() }));
-    await assertFails(setDoc(ref, { category: 'groceries', limitPence: -1, updatedAt: serverTimestamp() }));
-    await assertFails(setDoc(ref, { category: 'groceries', limitPence: 12.5, updatedAt: serverTimestamp() }));
-    await assertFails(setDoc(doc(alice(), 'users/alice/budgets/income'), { category: 'income', limitPence: 1, updatedAt: serverTimestamp() }));
+    await assertSucceeds(
+      setDoc(ref, { category: 'groceries', limitPence: 30_000, updatedAt: serverTimestamp() }),
+    );
+    await assertFails(
+      setDoc(ref, { category: 'groceries', limitPence: -1, updatedAt: serverTimestamp() }),
+    );
+    await assertFails(
+      setDoc(ref, { category: 'groceries', limitPence: 12.5, updatedAt: serverTimestamp() }),
+    );
+    await assertFails(
+      setDoc(doc(alice(), 'users/alice/budgets/income'), {
+        category: 'income',
+        limitPence: 1,
+        updatedAt: serverTimestamp(),
+      }),
+    );
   });
 
   it('hides the audit trail from everyone', async () => {

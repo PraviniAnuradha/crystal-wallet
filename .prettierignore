@@ -1,0 +1,7 @@
+pnpm-lock.yaml
+packages/core/model/
+ml/
+**/dist/
+**/lib/
+.expo/
+docs/screenshots/

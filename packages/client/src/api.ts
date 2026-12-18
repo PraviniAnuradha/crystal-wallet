@@ -43,7 +43,14 @@ export const EMPTY_SNAPSHOT: WalletSnapshot = {
 };
 
 export type PayResult =
-  | { status: 'paid'; transactionId: string; amountPence: number; cashbackPence: number; category: Category; balancePence: number }
+  | {
+      status: 'paid';
+      transactionId: string;
+      amountPence: number;
+      cashbackPence: number;
+      category: Category;
+      balancePence: number;
+    }
   | { status: 'needs_confirmation'; risk: RiskAssessment };
 
 export interface KycUpload {
@@ -70,7 +77,12 @@ export interface AuthApi {
   current(): SessionUser | null;
   onChange(listener: (user: SessionUser | null) => void): () => void;
   signIn(email: string, password: string): Promise<SessionUser>;
-  signUp(input: { displayName: string; email: string; password: string; marketingConsent: boolean }): Promise<SessionUser>;
+  signUp(input: {
+    displayName: string;
+    email: string;
+    password: string;
+    marketingConsent: boolean;
+  }): Promise<SessionUser>;
   signOut(): Promise<void>;
   sendPasswordReset(email: string): Promise<void>;
   resendVerification(): Promise<void>;
@@ -86,14 +98,30 @@ export interface WalletApi {
   /** Live data for the signed-in user. Returns an unsubscribe function. */
   subscribe(listener: (snapshot: WalletSnapshot) => void): () => void;
 
-  submitKyc(details: KycDetails, document: KycUpload, selfie: KycUpload): Promise<{ status: KycStatus; reasons?: string[] }>;
+  submitKyc(
+    details: KycDetails,
+    document: KycUpload,
+    selfie: KycUpload,
+  ): Promise<{ status: KycStatus; reasons?: string[] }>;
 
-  payByQr(input: { qr: string; amountPence?: number; idempotencyKey: string; acknowledgeRisk?: boolean }): Promise<PayResult>;
-  createPaymentRequest(amountPence: number | null, reference: string): Promise<{ qr: string; expiresAt: number }>;
+  payByQr(input: {
+    qr: string;
+    amountPence?: number;
+    idempotencyKey: string;
+    acknowledgeRisk?: boolean;
+  }): Promise<PayResult>;
+  createPaymentRequest(
+    amountPence: number | null,
+    reference: string,
+  ): Promise<{ qr: string; expiresAt: number }>;
   topUp(amountPence: number, idempotencyKey: string): Promise<{ balancePence: number }>;
   moveCashback(): Promise<{ movedPence: number; balancePence: number }>;
 
-  saveAllocation(transactionId: string, items: AllocationItem[], expectedVersion: number): Promise<{ version: number }>;
+  saveAllocation(
+    transactionId: string,
+    items: AllocationItem[],
+    expectedVersion: number,
+  ): Promise<{ version: number }>;
   resetAllocation(transactionId: string): Promise<void>;
 
   setOfferActive(offerId: string, active: boolean): Promise<void>;

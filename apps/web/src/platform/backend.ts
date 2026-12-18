@@ -8,7 +8,11 @@ import { DemoWalletApi, type WalletApi } from '@crystal/client';
 export async function createWalletApi(): Promise<WalletApi> {
   if (import.meta.env.VITE_BACKEND !== 'firebase') return new DemoWalletApi();
 
-  const [{ initializeApp }, { initializeAppCheck, ReCaptchaEnterpriseProvider }, { FirebaseWalletApi }] = await Promise.all([
+  const [
+    { initializeApp },
+    { initializeAppCheck, ReCaptchaEnterpriseProvider },
+    { FirebaseWalletApi },
+  ] = await Promise.all([
     import('firebase/app'),
     import('firebase/app-check'),
     import('@crystal/client/firebase'),
@@ -23,7 +27,10 @@ export async function createWalletApi(): Promise<WalletApi> {
     appId: env.VITE_FIREBASE_APP_ID,
   });
   if (env.VITE_APPCHECK_SITE_KEY) {
-    initializeAppCheck(app, { provider: new ReCaptchaEnterpriseProvider(env.VITE_APPCHECK_SITE_KEY), isTokenAutoRefreshEnabled: true });
+    initializeAppCheck(app, {
+      provider: new ReCaptchaEnterpriseProvider(env.VITE_APPCHECK_SITE_KEY),
+      isTokenAutoRefreshEnabled: true,
+    });
   }
   return new FirebaseWalletApi(app, { useEmulators: env.VITE_USE_EMULATORS === 'true' });
 }

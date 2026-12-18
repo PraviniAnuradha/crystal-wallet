@@ -57,20 +57,41 @@ export function SetPasscode() {
       <div className="stack">
         {step === 'create' ? (
           <>
-            <p>Choose a 6-digit passcode. You will use it to unlock Crystal on this device and to approve payments.</p>
-            <PasscodeInput key="create" label="New passcode" value={first} onChange={setFirst} onComplete={onCreate} error={error} autoFocus />
+            <p>
+              Choose a 6-digit passcode. You will use it to unlock Crystal on this device and to
+              approve payments.
+            </p>
+            <PasscodeInput
+              key="create"
+              label="New passcode"
+              value={first}
+              onChange={setFirst}
+              onComplete={onCreate}
+              error={error}
+              autoFocus
+            />
           </>
         ) : null}
         {step === 'confirm' ? (
           <>
             <p>Enter it again to confirm.</p>
-            <PasscodeInput key="confirm" label="Confirm passcode" value={second} onChange={setSecond} onComplete={onConfirm} autoFocus />
+            <PasscodeInput
+              key="confirm"
+              label="Confirm passcode"
+              value={second}
+              onChange={setSecond}
+              onComplete={onConfirm}
+              autoFocus
+            />
             {busy ? <p role="status">Saving…</p> : null}
           </>
         ) : null}
         {step === 'biometrics' ? (
           <>
-            <p>Use {lock.biometricLabel()} to unlock instead of typing your passcode. Your fingerprint or face never leaves this device.</p>
+            <p>
+              Use {lock.biometricLabel()} to unlock instead of typing your passcode. Your
+              fingerprint or face never leaves this device.
+            </p>
             <Button
               busy={busy}
               onClick={async () => {
@@ -82,10 +103,16 @@ export function SetPasscode() {
             >
               Turn on biometrics
             </Button>
-            <Button variant="ghost" onClick={finish}>Not now</Button>
+            <Button variant="ghost" onClick={finish}>
+              Not now
+            </Button>
           </>
         ) : null}
-        {step !== 'biometrics' ? <Button variant="ghost" onClick={signOut}>Sign out</Button> : null}
+        {step !== 'biometrics' ? (
+          <Button variant="ghost" onClick={signOut}>
+            Sign out
+          </Button>
+        ) : null}
       </div>
     </AuthShell>
   );

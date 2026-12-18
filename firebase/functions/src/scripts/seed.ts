@@ -18,7 +18,12 @@ const EMAIL = 'demo@crystalwallet.test';
 const PASSWORD = 'Crystal-Demo-2026';
 
 const user = await auth.getUserByEmail(EMAIL).catch(() =>
-  auth.createUser({ email: EMAIL, password: PASSWORD, emailVerified: true, displayName: 'Alex Morgan' }),
+  auth.createUser({
+    email: EMAIL,
+    password: PASSWORD,
+    emailVerified: true,
+    displayName: 'Alex Morgan',
+  }),
 );
 const uid = user.uid;
 const demo = buildDemoDataset();
@@ -26,12 +31,27 @@ const demo = buildDemoDataset();
 const writer = db.bulkWriter();
 writer.set(db.doc(paths.user(uid)), { ...demo.profile, uid, email: EMAIL });
 writer.set(db.doc(paths.wallet(uid)), { ...demo.wallet, uid });
-writer.set(db.doc(paths.kyc(uid)), { status: 'approved', provider: 'mock', updatedAt: new Date().toISOString() });
+writer.set(db.doc(paths.kyc(uid)), {
+  status: 'approved',
+  provider: 'mock',
+  updatedAt: new Date().toISOString(),
+});
 for (const t of demo.transactions) writer.set(db.doc(paths.transaction(uid, t.id)), { ...t, uid });
-for (const a of demo.allocations) writer.set(db.doc(paths.allocation(uid, a.transactionId)), { ...a, uid });
+for (const a of demo.allocations)
+  writer.set(db.doc(paths.allocation(uid, a.transactionId)), { ...a, uid });
 for (const o of demo.offers) writer.set(db.collection(paths.offers(uid)).doc(o.id), o);
-writer.set(db.doc(paths.merchant('m_bramble')), { name: 'Bramble & Co. Coffee', category: 'eating_out', town: 'Aberdeen' });
-writer.set(db.doc(paths.merchant('m_meadow')), { name: 'Meadow Superstore', category: 'groceries', town: 'Aberdeen' });
+writer.set(db.doc(paths.merchant('m_bramble')), {
+  name: 'Bramble & Co. Coffee',
+  category: 'eating_out',
+  town: 'Aberdeen',
+});
+writer.set(db.doc(paths.merchant('m_meadow')), {
+  name: 'Meadow Superstore',
+  category: 'groceries',
+  town: 'Aberdeen',
+});
 await writer.close();
 
-console.info(`Seeded ${demo.transactions.length} transactions for ${EMAIL} (password: ${PASSWORD})`);
+console.info(
+  `Seeded ${demo.transactions.length} transactions for ${EMAIL} (password: ${PASSWORD})`,
+);

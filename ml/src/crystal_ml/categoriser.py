@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass
-from datetime import date
+from datetime import UTC, datetime
 from pathlib import Path
 
 import numpy as np
@@ -61,7 +61,7 @@ def train(examples: list[Example], seed: int = 0, alpha: float = 0.3) -> TrainRe
 def export(result: TrainResult, path: Path, version: str | None = None) -> dict:
     vocab = {str(k): int(v) for k, v in result.vectorizer.vocabulary_.items()}
     payload = {
-        "version": version or f"nb-{date.today().isoformat()}",
+        "version": version or f"nb-{datetime.now(UTC).date().isoformat()}",
         "classes": [str(c) for c in result.model.classes_],
         "vocabulary": dict(sorted(vocab.items(), key=lambda kv: kv[1])),
         "classLogPrior": np.round(result.model.class_log_prior_, 5).tolist(),

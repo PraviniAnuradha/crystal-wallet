@@ -41,7 +41,8 @@ describe('money', () => {
 
 describe('KYC', () => {
   it('validates UK postcodes', () => {
-    for (const ok of ['AB10 1AB', 'ab101ab', 'SW1A 1AA', 'M1 1AE', 'GIR 0AA']) expect(UK_POSTCODE.test(ok)).toBe(true);
+    for (const ok of ['AB10 1AB', 'ab101ab', 'SW1A 1AA', 'M1 1AE', 'GIR 0AA'])
+      expect(UK_POSTCODE.test(ok)).toBe(true);
     for (const bad of ['12345', 'AB10', 'QQ1 1AA']) expect(UK_POSTCODE.test(bad)).toBe(false);
     expect(normalisePostcode('ab101ab')).toBe('AB10 1AB');
   });
@@ -64,7 +65,13 @@ describe('KYC', () => {
 });
 
 describe('QR payments', () => {
-  const payload = { type: 'merchant' as const, payeeId: 'm_bramble', amountPence: 480, reference: 'TILL 2', expiresAt: 2_000_000_000 };
+  const payload = {
+    type: 'merchant' as const,
+    payeeId: 'm_bramble',
+    amountPence: 480,
+    reference: 'TILL 2',
+    expiresAt: 2_000_000_000,
+  };
 
   it('round-trips a payload', () => {
     expect(decodeQr(encodeQr(payload), 1_900_000_000)).toEqual({ ok: true, payload });
@@ -120,7 +127,11 @@ describe('categoriser inference', () => {
   };
 
   it('tokenises consistently with the Python trainer', () => {
-    expect(tokenize('WELLSPRING PHARMACY LTD 0423')).toEqual(['wellspring', 'pharmacy', 'wellspring_pharmacy']);
+    expect(tokenize('WELLSPRING PHARMACY LTD 0423')).toEqual([
+      'wellspring',
+      'pharmacy',
+      'wellspring_pharmacy',
+    ]);
   });
 
   it('predicts the most likely category', () => {
@@ -128,7 +139,10 @@ describe('categoriser inference', () => {
   });
 
   it('returns "other" when there is no signal', () => {
-    expect(predictCategory(model, 'Zzz Unknown')).toMatchObject({ category: 'other', confidence: 0 });
+    expect(predictCategory(model, 'Zzz Unknown')).toMatchObject({
+      category: 'other',
+      confidence: 0,
+    });
   });
 });
 
@@ -140,12 +154,28 @@ describe('fraud scoring', () => {
   }));
 
   it('scores an ordinary payment as low risk', () => {
-    const f = extractFeatures({ amountPence: -1200, merchantName: 'Meadow Superstore', createdAt: '2026-12-10T13:00:00.000Z' }, history, 200_000);
+    const f = extractFeatures(
+      {
+        amountPence: -1200,
+        merchantName: 'Meadow Superstore',
+        createdAt: '2026-12-10T13:00:00.000Z',
+      },
+      history,
+      200_000,
+    );
     expect(scoreRisk(f).level).toBe('low');
   });
 
   it('flags a large 3am payment to a new merchant and explains why', () => {
-    const f = extractFeatures({ amountPence: -95_000, merchantName: 'QuickGift Cards', createdAt: '2026-12-10T03:10:00.000Z' }, history, 100_000);
+    const f = extractFeatures(
+      {
+        amountPence: -95_000,
+        merchantName: 'QuickGift Cards',
+        createdAt: '2026-12-10T03:10:00.000Z',
+      },
+      history,
+      100_000,
+    );
     const risk = scoreRisk(f);
     expect(risk.level).toBe('high');
     expect(risk.reasons).toContain('First payment to this merchant');
@@ -170,7 +200,10 @@ describe('forecast and budgets', () => {
 
   it('builds monthly totals from the demo dataset, applying allocations', () => {
     const demo = buildDemoDataset();
-    const lines = toSpendLines(demo.transactions, new Map(demo.allocations.map((a) => [a.transactionId, a])));
+    const lines = toSpendLines(
+      demo.transactions,
+      new Map(demo.allocations.map((a) => [a.transactionId, a])),
+    );
     const months = monthlySpend(lines);
     expect(months).toHaveLength(6);
     expect(months.some((m) => (m.byCategory.clothing ?? 0) > 0)).toBe(true);

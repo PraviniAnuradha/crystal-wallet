@@ -28,12 +28,22 @@ describe('ledger', () => {
   });
 
   it('prefers the merchant category code over the model', () => {
-    expect(categorise('Anything', '', 'health')).toEqual({ category: 'health', categorySource: 'merchant_code' });
+    expect(categorise('Anything', '', 'health')).toEqual({
+      category: 'health',
+      categorySource: 'merchant_code',
+    });
   });
 
   it('applies the best active offer', () => {
     const offers = [
-      { id: 'o', merchantName: 'Meadow Superstore', ratePercent: 2, detail: '', endsAt: '2099-01-01', active: true },
+      {
+        id: 'o',
+        merchantName: 'Meadow Superstore',
+        ratePercent: 2,
+        detail: '',
+        endsAt: '2099-01-01',
+        active: true,
+      },
     ];
     expect(cashbackRate('meadow superstore', 'contactless', offers)).toBe(2);
     expect(cashbackRate('Other', 'contactless', offers)).toBe(0);
@@ -42,8 +52,16 @@ describe('ledger', () => {
   it('rejects invalid amounts', () => {
     expect(() =>
       buildPaymentTransaction({
-        uid: 'u', id: 't', amountPence: 1.5, merchantName: 'x', description: '', method: 'qr_payment',
-        reference: 'r', createdAt: '', offers: [], risk: lowRisk,
+        uid: 'u',
+        id: 't',
+        amountPence: 1.5,
+        merchantName: 'x',
+        description: '',
+        method: 'qr_payment',
+        reference: 'r',
+        createdAt: '',
+        offers: [],
+        risk: lowRisk,
       }),
     ).toThrow();
   });
@@ -52,7 +70,8 @@ describe('ledger', () => {
 describe('card webhook signature', () => {
   const secret = 'whsec_test';
   const body = '{"eventId":"e1"}';
-  const sign = (t: number, b = body) => `t=${t},v1=${createHmac('sha256', secret).update(`${t}.${b}`).digest('hex')}`;
+  const sign = (t: number, b = body) =>
+    `t=${t},v1=${createHmac('sha256', secret).update(`${t}.${b}`).digest('hex')}`;
 
   it('accepts a fresh, correct signature', () => {
     expect(verifySignature(body, sign(1000), secret, 1010)).toBe(true);
@@ -67,9 +86,12 @@ describe('card webhook signature', () => {
 
 describe('mock KYC provider', () => {
   const base = {
-    legalFirstName: 'Sam', dateOfBirth: '1995-04-02', documentType: 'passport' as const,
+    legalFirstName: 'Sam',
+    dateOfBirth: '1995-04-02',
+    documentType: 'passport' as const,
     address: { line1: '1 Union Street', town: 'Aberdeen', postcode: 'AB11 6BA' },
-    documentPath: 'kyc/u/document-1.jpg', selfiePath: 'kyc/u/selfie-1.jpg',
+    documentPath: 'kyc/u/document-1.jpg',
+    selfiePath: 'kyc/u/selfie-1.jpg',
   };
   it.each([
     ['Taylor', 'approved'],

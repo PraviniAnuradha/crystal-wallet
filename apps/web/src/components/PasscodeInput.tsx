@@ -21,7 +21,11 @@ export function PasscodeInput({
   return (
     <div className={`field passcode ${error ? 'field-error' : ''}`}>
       <label htmlFor={id}>{label}</label>
-      {error ? <p id={`${id}-err`} className="error-text">{error}</p> : null}
+      {error ? (
+        <p id={`${id}-err`} className="error-text">
+          {error}
+        </p>
+      ) : null}
       <div className="passcode-box">
         <input
           id={id}

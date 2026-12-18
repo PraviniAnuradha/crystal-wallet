@@ -44,8 +44,7 @@ export type AllocationError =
   | { code: 'invalid_items'; message: string };
 
 export type ValidationResult =
-  | { ok: true; items: AllocationItem[] }
-  | { ok: false; error: AllocationError };
+  { ok: true; items: AllocationItem[] } | { ok: false; error: AllocationError };
 
 export function validateAllocation(
   transaction: Pick<Transaction, 'amountPence'>,
@@ -70,7 +69,10 @@ export function validateAllocation(
   if (items.some((i) => i.category === 'income' || i.category === 'transfers')) {
     return {
       ok: false,
-      error: { code: 'invalid_category', message: 'Spending cannot be moved to Income or Transfers.' },
+      error: {
+        code: 'invalid_category',
+        message: 'Spending cannot be moved to Income or Transfers.',
+      },
     };
   }
 
@@ -104,7 +106,9 @@ export function remainingToAllocate(
 }
 
 /** Starting point for the split editor: a single line for the whole amount. */
-export function defaultSplit(transaction: Pick<Transaction, 'amountPence' | 'category' | 'merchantName'>): AllocationItem[] {
+export function defaultSplit(
+  transaction: Pick<Transaction, 'amountPence' | 'category' | 'merchantName'>,
+): AllocationItem[] {
   return [
     {
       id: 'line-1',

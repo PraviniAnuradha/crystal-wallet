@@ -23,14 +23,29 @@ export function ForgotPassword() {
       {sent ? (
         <div className="stack" role="status">
           {/* Same message whether or not the account exists, so emails cannot be discovered. */}
-          <p>If there is an account for <strong>{email}</strong>, we have sent a link to reset the password. It expires in 1 hour.</p>
-          <p><Link to="/sign-in">Back to sign in</Link></p>
+          <p>
+            If there is an account for <strong>{email}</strong>, we have sent a link to reset the
+            password. It expires in 1 hour.
+          </p>
+          <p>
+            <Link to="/sign-in">Back to sign in</Link>
+          </p>
         </div>
       ) : (
         <form onSubmit={submit} className="stack" noValidate>
-          <Field label="Email address" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
-          <Button type="submit" busy={busy} disabled={!email.includes('@')}>Send reset link</Button>
-          <p><Link to="/sign-in">Back to sign in</Link></p>
+          <Field
+            label="Email address"
+            type="email"
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
+          <Button type="submit" busy={busy} disabled={!email.includes('@')}>
+            Send reset link
+          </Button>
+          <p>
+            <Link to="/sign-in">Back to sign in</Link>
+          </p>
         </form>
       )}
     </AuthShell>

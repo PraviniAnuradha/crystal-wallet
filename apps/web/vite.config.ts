@@ -11,7 +11,10 @@ export default defineConfig({
     chunkSizeWarningLimit: 700,
     rollupOptions: {
       output: {
-        manualChunks: (id) => (id.includes('node_modules/firebase') || id.includes('node_modules/@firebase') ? 'firebase' : undefined),
+        manualChunks: (id) =>
+          id.includes('node_modules/firebase') || id.includes('node_modules/@firebase')
+            ? 'firebase'
+            : undefined,
       },
     },
   },

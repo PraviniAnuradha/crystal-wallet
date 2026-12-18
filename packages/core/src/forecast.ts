@@ -58,7 +58,13 @@ export function forecastMonth(input: ForecastInput): Forecast {
   const safeDailyPence =
     budget === undefined
       ? null
-      : Math.max(0, Math.floor((budget - input.spentSoFarPence - input.upcomingRecurringPence) / Math.max(1, daysRemaining)));
+      : Math.max(
+          0,
+          Math.floor(
+            (budget - input.spentSoFarPence - input.upcomingRecurringPence) /
+              Math.max(1, daysRemaining),
+          ),
+        );
 
   return {
     projectedTotalPence: projected,

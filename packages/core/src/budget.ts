@@ -42,7 +42,10 @@ export interface BudgetStatus {
   state: 'on_track' | 'close' | 'over';
 }
 
-export function budgetStatus(month: MonthlySpend | undefined, budgets: readonly Budget[]): BudgetStatus[] {
+export function budgetStatus(
+  month: MonthlySpend | undefined,
+  budgets: readonly Budget[],
+): BudgetStatus[] {
   return budgets.map(({ category, limitPence }) => {
     const spentPence = month?.byCategory[category] ?? 0;
     const usage = limitPence > 0 ? spentPence / limitPence : 0;
@@ -58,7 +61,9 @@ export function budgetStatus(month: MonthlySpend | undefined, budgets: readonly 
 }
 
 /** Ordered category breakdown for a month, largest first, zero categories dropped. */
-export function categoryBreakdown(month: MonthlySpend | undefined): { category: Category; amountPence: Pence }[] {
+export function categoryBreakdown(
+  month: MonthlySpend | undefined,
+): { category: Category; amountPence: Pence }[] {
   if (!month) return [];
   return SPENDING_CATEGORIES.map((category) => ({
     category,
