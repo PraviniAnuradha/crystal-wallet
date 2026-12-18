@@ -1,0 +1,22 @@
+rules_version = '2';
+
+// KYC images: a customer can upload their own ID and selfie, once, as images under
+// 10 MB. Nobody can read them back from a client. Only the KYC function (Admin SDK)
+// can, which limits the impact of a stolen session.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /kyc/{uid}/{fileName} {
+      allow create: if request.auth != null
+        && request.auth.uid == uid
+        && request.auth.token.email_verified == true
+        && fileName.matches('(document|selfie)-[A-Za-z0-9._-]{1,60}')
+        && request.resource.size < 10 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png|webp|heic)');
+      allow read, update, delete: if false;
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

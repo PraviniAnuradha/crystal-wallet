@@ -1,0 +1,113 @@
+rules_version = '2';
+
+// Crystal Wallet Firestore security rules.
+//
+// Principles:
+//  * Deny by default. Every path is listed explicitly.
+//  * Money is server-only. Wallets, transactions, allocations, KYC and audit data can
+//    only be written by Cloud Functions (Admin SDK bypasses rules). Clients can
+//    never change a balance or a ledger entry, even with a modified app.
+//  * A customer can only ever read their own data.
+//  * Client-writable fields are allow-listed and type-checked.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function verified() {
+      return request.auth.token.email_verified == true;
+    }
+
+    function onlyChanges(fields) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(fields);
+    }
+
+    // ── Profile ────────────────────────────────────────────────────────────────
+    match /users/{uid} {
+      allow read: if isOwner(uid);
+      // The profile is created by the server. Customers may edit only these two fields.
+      allow update: if isOwner(uid)
+        && onlyChanges(['displayName', 'marketingConsent'])
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() > 0
+        && request.resource.data.displayName.size() <= 60
+        && request.resource.data.marketingConsent is bool;
+      allow create, delete: if false;
+
+      // Ledger: read-only, immutable. Created only by Cloud Functions.
+      match /transactions/{txId} {
+        allow read: if isOwner(uid) && verified();
+        allow write: if false;
+      }
+
+      // Customer bill splits. Written only through the saveAllocation function,
+      // which checks that the lines add up exactly to the payment.
+      match /allocations/{txId} {
+        allow read: if isOwner(uid) && verified();
+        allow write: if false;
+      }
+
+      // Monthly budgets per category: customers manage these directly.
+      match /budgets/{category} {
+        allow read, delete: if isOwner(uid) && verified();
+        allow create, update: if isOwner(uid) && verified()
+          && request.resource.data.keys().hasOnly(['category', 'limitPence', 'updatedAt'])
+          && request.resource.data.category == category
+          && category in ['groceries', 'eating_out', 'transport', 'bills', 'shopping', 'clothing',
+                          'health', 'entertainment', 'household', 'personal_care', 'other']
+          && request.resource.data.limitPence is int
+          && request.resource.data.limitPence > 0
+          && request.resource.data.limitPence <= 10000000
+          && request.resource.data.updatedAt == request.time;
+      }
+
+      // Cashback offers: the customer can only switch `active` on or off.
+      match /offers/{offerId} {
+        allow read: if isOwner(uid) && verified();
+        allow update: if isOwner(uid) && verified()
+          && onlyChanges(['active'])
+          && request.resource.data.active is bool;
+        allow create, delete: if false;
+      }
+
+      // Fraud alerts shown to the customer.
+      match /riskEvents/{eventId} {
+        allow read: if isOwner(uid) && verified();
+        allow write: if false;
+      }
+
+      // KYC status (the documents themselves live in Cloud Storage).
+      match /kyc/{doc} {
+        allow read: if isOwner(uid);
+        allow write: if false;
+      }
+
+      // Change history for allocations, payments and security events. Server-only.
+      match /audit/{eventId} {
+        allow read, write: if false;
+      }
+    }
+
+    match /wallets/{uid} {
+      allow read: if isOwner(uid) && verified();
+      allow write: if false;
+    }
+
+    match /merchants/{merchantId} {
+      allow read: if signedIn() && verified();
+      allow write: if false;
+    }
+
+    // Idempotency keys for payments. Server-only.
+    match /idempotency/{key} {
+      allow read, write: if false;
+    }
+  }
+}

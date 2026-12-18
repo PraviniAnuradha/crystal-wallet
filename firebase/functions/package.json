@@ -1,0 +1,34 @@
+{
+  "name": "@crystal/functions",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Cloud Functions for Crystal Wallet: payments, KYC, bill splitting, ML categorisation and fraud scoring.",
+  "type": "module",
+  "main": "lib/index.js",
+  "engines": {
+    "node": "22"
+  },
+  "scripts": {
+    "build": "esbuild src/index.ts --bundle --platform=node --target=node22 --format=esm --outfile=lib/index.js --external:firebase-admin --external:firebase-functions --banner:js=\"import{createRequire}from'module';const require=createRequire(import.meta.url);\"",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:rules": "firebase emulators:exec --project demo-crystal-wallet --config ../firebase.json --only firestore,storage \"vitest run --config vitest.rules.config.ts\"",
+    "seed": "tsx src/scripts/seed.ts",
+    "serve": "pnpm build && firebase emulators:start --project demo-crystal-wallet --config ../firebase.json"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.5.0",
+    "firebase-functions": "^7.4.0",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@crystal/core": "workspace:*",
+    "@firebase/rules-unit-testing": "^5.0.0",
+    "@types/node": "^22.20.8",
+    "esbuild": "^0.24.2",
+    "firebase": "^12.6.0",
+    "tsx": "^4.19.2",
+    "typescript": "~5.7.2",
+    "vitest": "^2.1.8"
+  }
+}
