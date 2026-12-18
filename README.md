@@ -1,5 +1,7 @@
 # Crystal Wallet
 
+[![CI](https://github.com/PraviniAnuradha/crystal-wallet/actions/workflows/ci.yml/badge.svg)](https://github.com/PraviniAnuradha/crystal-wallet/actions/workflows/ci.yml)
+
 A UK digital wallet with a **React web app**, a **React Native (Expo) mobile app** and a
 **Firebase** back end. It adds **machine learning** for transaction categorisation, fraud
 detection and spending forecasts, plus a **BigQuery data pipeline** that learns from customers' own
