@@ -11,7 +11,8 @@ const api = await createWalletApi();
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <WalletProvider api={api}>
-      <BrowserRouter>
+      {/* BASE_URL is "/" locally and "/crystal-wallet/" on GitHub Pages. */}
+      <BrowserRouter basename={import.meta.env.BASE_URL}>
         <App />
       </BrowserRouter>
     </WalletProvider>

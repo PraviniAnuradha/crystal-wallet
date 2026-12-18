@@ -7,6 +7,8 @@ A UK digital wallet with a **React web app**, a **React Native (Expo) mobile app
 detection and spending forecasts, plus a **BigQuery data pipeline** that learns from customers' own
 corrections.
 
+**[▶ Live demo](https://praviniAnuradha.github.io/crystal-wallet/)**: select “Fill in demo details”, then choose any 6-digit passcode.
+
 > Portfolio project by Pravini Fernando. Not a regulated payment service. All data is fictional.
 
 ![Overview](docs/screenshots/2-overview.png)
