@@ -1,7 +1,8 @@
 node_modules/
 dist/
 build/
-lib/
+# Build output only (src/lib folders are source code)
+firebase/functions/lib/
 coverage/
 .expo/
 .turbo/

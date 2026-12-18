@@ -37,7 +37,7 @@ beforeEach(async () => {
       uid: 'alice',
       displayName: 'Alice',
       marketingConsent: false,
-      kycStatus: 'approved',
+      kycStatus: 'not_started',
     });
     await setDoc(doc(db, 'wallets/alice'), { balancePence: 10_000, cashbackPence: 0 });
     await setDoc(doc(db, 'users/alice/transactions/t1'), {
@@ -97,6 +97,7 @@ describe('client-editable fields are allow-listed', () => {
     await assertSucceeds(
       updateDoc(doc(alice(), 'users/alice'), { displayName: 'Ali', marketingConsent: true }),
     );
+    // A customer must never be able to approve their own identity check.
     await assertFails(updateDoc(doc(alice(), 'users/alice'), { kycStatus: 'approved' }));
   });
 
