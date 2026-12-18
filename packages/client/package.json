@@ -1,0 +1,30 @@
+{
+  "name": "@crystal/client",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Platform-neutral client SDK used by the web and mobile apps: Firebase and demo back ends, a reactive store and the app-lock service.",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./firebase": "./src/firebase.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@crystal/core": "workspace:*",
+    "@noble/hashes": "^2.5.1"
+  },
+  "peerDependencies": {
+    "firebase": ">=11"
+  },
+  "devDependencies": {
+    "firebase": "^12.6.0",
+    "typescript": "~5.7.2",
+    "vitest": "^2.1.8"
+  }
+}
