@@ -23,7 +23,7 @@
     "firebase": ">=11"
   },
   "devDependencies": {
-    "firebase": "^12.6.0",
+    "firebase": "^13.5.1",
     "typescript": "~5.7.2",
     "vitest": "^2.1.8"
   }
